@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { CreditCard } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { PageTitle } from "@/components/app/PageTitle";
 import { SignOutButton } from "@/components/app/SignOutButton";
+import { ManageBilling } from "@/components/app/ManageBilling";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Settings — Stara Finance" };
@@ -18,7 +17,7 @@ export default async function SettingsPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("subscription_status, subscription_plan, trial_ends_at")
+    .select("subscription_status, subscription_plan, trial_ends_at, stripe_customer_id")
     .eq("user_id", user.id)
     .single();
 
@@ -52,12 +51,7 @@ export default async function SettingsPage() {
           </span>
         </div>
         <div className="mt-4 border-t border-border pt-4">
-          <Button type="button" variant="ghost" disabled>
-            <CreditCard size={16} /> Manage billing
-          </Button>
-          <p className="mt-2 text-[12.5px] text-muted">
-            Opens the Stripe customer portal — available once billing is connected.
-          </p>
+          <ManageBilling hasBilling={Boolean(profile?.stripe_customer_id)} />
         </div>
       </Card>
 

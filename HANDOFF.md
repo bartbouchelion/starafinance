@@ -13,7 +13,7 @@ licensed financial advice (disclaimer shown on AI output + footer).
 
 ## 2. Stack & key decisions
 - **Next.js 14** (App Router, TypeScript) · **Tailwind 3.4** · **Supabase** (`@supabase/ssr` auth + Postgres) ·
-  **Anthropic Claude** (streamed chat) · **Stripe** (not wired yet) · **Resend** (contact wired/gated, digest TODO) · deploy target **Vercel**.
+  **Anthropic Claude** (streamed chat) · **Stripe** (wired/gated — needs keys + Price IDs) · **Resend** (contact wired/gated, digest TODO) · deploy target **Vercel**.
 - **Design = green + "technical" fonts** (these OVERRIDE the original written spec which said blue/modern):
   - Accent **green `#22c55e`** (gradient utilities `bg-grad-accent` / `bg-grad-accent-hover`; text gradient via `.text-gradient`).
   - Fonts via `next/font`: **Sora** (display/headings), **IBM Plex Sans** (body), **IBM Plex Mono** (money figures, `.num`).
@@ -38,8 +38,9 @@ licensed financial advice (disclaimer shown on AI output + footer).
 | `/spending` analyzer | ✅ **LIVE** — parses pasted purchases → `transactions`, then AI report via `/api/analyze-spending` |
 | Middleware auth + paywall gating | ✅ active — protects app routes, redirects to `/auth`, paywall→`/pricing` |
 | `/api/contact` (Resend) | ⚙️ built + **gated** (works once `RESEND_API_KEY` + verified domain) |
+| Stripe (checkout, portal, webhooks, paywall) | ⚙️ built + **gated** (works once Stripe keys + Price IDs set) |
 
-**Not built yet:** Stripe (payments/subscription), Resend weekly-digest cron, Vercel deploy. See §11.
+**Not built yet:** Resend weekly-digest cron, Vercel deploy. (Stripe is built but needs the user's keys + Price IDs to go live — see §11A.) See §11.
 
 ## 4. Environment (`.env.local`, gitignored — do NOT commit real keys)
 Template is `.env.local.example`. Current state:
@@ -119,19 +120,22 @@ public/logo.png (the triangle mark) · public/starafinance.png (old S, deletable
 
 ## 11. WHAT TO DO NEXT — backend phase (in order)
 
-### A) Stripe — subscriptions + paywall  ⚠️ needs user
-**User provides:** create two **recurring** prices in the Stripe dashboard — **$8/month** and **$72/year** — and share the two **Price IDs** (safe to paste). Add `STRIPE_SECRET_KEY` + `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` to `.env.local`; put the Price IDs in `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`.
-**Build (gate everything on env presence, like the other services):**
+### A) Stripe — subscriptions + paywall  ✅ BUILT (gated) — ⚠️ needs user keys to go live
+**Status:** All code below is written and gated on env presence — typechecks clean; routes verified returning 401/401/503 while unconfigured, and the pricing CTA redirects unauthed users to `/auth?mode=signup`. Goes live once the keys are added. New files: `lib/stripe.ts` (`getStripe()`, nullable), `lib/supabase/admin.ts` (`createAdminClient()`, service-role, no cookies), `app/api/{checkout,portal,webhooks}/route.ts`, `components/app/ManageBilling.tsx`. Wired: `components/landing/Pricing.tsx` CTA + Settings "Manage billing".
+**User still provides:** create two **recurring** prices in the Stripe dashboard — **$8/month** and **$72/year** — and share the two **Price IDs** (safe to paste). Add `STRIPE_SECRET_KEY` + `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` to `.env.local`; put the Price IDs in `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`. Then register the webhook (step 5) to get `STRIPE_WEBHOOK_SECRET`.
+**What was built (all gated on env presence, like the other services):**
 1. `lib/stripe.ts` — `new Stripe(process.env.STRIPE_SECRET_KEY!)`.
 2. `app/api/checkout/route.ts` (POST) — auth user; read chosen plan (monthly/yearly); create a Checkout Session: `mode:"subscription"`, line item = the price, `subscription_data:{ trial_period_days: 8 }`, collect payment method up front, `success_url`=`${SITE_URL}/dashboard`, `cancel_url`=`${SITE_URL}/pricing`, set `customer_email` (or reuse `profiles.stripe_customer_id`), `metadata:{ user_id }`. Return `{ url }`.
 3. Wire **"Get Stara Pro"** (`components/landing/Pricing.tsx`) and **Start free** CTAs → POST `/api/checkout` (pass the toggle's plan) → `window.location = url`.
 4. `app/api/portal/route.ts` (POST) — create a Billing Portal session for the user's `stripe_customer_id`; wire Settings → **"Manage billing"** (currently a disabled placeholder).
 5. `app/api/webhooks/route.ts` (POST) — **read the raw body** (`await req.text()`) and verify with `stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET)`. Handle:
    - `checkout.session.completed` → set `profiles.subscription_status` to `active` (or `trialing` if in trial), `subscription_plan`, `stripe_customer_id`.
+   - `customer.subscription.updated` → re-sync `subscription_status` (trialing/active, else inactive) + `subscription_plan` (keeps the trial→active transition accurate).
    - `customer.subscription.deleted` → set `subscription_status='inactive'`.
+   (user matched via `metadata.user_id`, falling back to `stripe_customer_id`; checkout sets that metadata on both the session and the subscription.)
    Use a **service-role** Supabase admin client (create `lib/supabase/admin.ts` with the `SUPABASE_SERVICE_ROLE_KEY`, no cookies) to bypass RLS. Match the user via `metadata.user_id` or `stripe_customer_id`.
 6. The **middleware paywall already enforces** `subscription_status ∈ {active,trialing}` for app routes → once webhooks set status, gating just works.
-> The webhook signing secret (`STRIPE_WEBHOOK_SECRET`) is generated when you register the endpoint — local testing via Stripe CLI `stripe listen --forward-to localhost:3000/api/webhooks`, production via Stripe Dashboard → Webhooks pointing at the deployed `/api/webhooks` (events: `checkout.session.completed`, `customer.subscription.deleted`).
+> The webhook signing secret (`STRIPE_WEBHOOK_SECRET`) is generated when you register the endpoint — local testing via Stripe CLI `stripe listen --forward-to localhost:3000/api/webhooks`, production via Stripe Dashboard → Webhooks pointing at the deployed `/api/webhooks` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`).
 
 ### B) Resend — email  ⚠️ needs user
 - `/api/contact` is built + gated. **User:** add `RESEND_API_KEY`, and **verify `starafinance.com`** in Resend (add the DNS records). The `from` is `noreply@starafinance.com`; replies go to the visitor; mail lands in the existing `support@starafinance.com` inbox.
@@ -146,6 +150,6 @@ public/logo.png (the triangle mark) · public/starafinance.png (old S, deletable
 ---
 
 ## 12. Immediate next action
-Tell the new session: **"Read HANDOFF.md, then start on Stripe (section 11A)."**
-Recommended very first step: **commit + push the current work** so it's safe and ready for Vercel.
+Stripe (§11A) is **built & gated** and committed. To finish it: get the two Price IDs + Stripe keys from the user, drop them into `.env.local`, restart the dev server, then `stripe listen --forward-to localhost:3000/api/webhooks` for a local end-to-end test.
+Next unbuilt work: **Resend weekly-digest cron (§11B)**, then **Vercel deploy (§11C)**.
 Optional cleanup: delete the unused `public/starafinance.png`.

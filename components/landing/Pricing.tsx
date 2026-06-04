@@ -6,7 +6,36 @@ import { PRICING } from "@/lib/constants";
 
 export function Pricing() {
   const [yearly, setYearly] = useState(true); // default to Yearly so the savings show first
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const plan = yearly ? PRICING.yearly : PRICING.monthly;
+
+  async function startCheckout() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: yearly ? "yearly" : "monthly" }),
+      });
+      // Not signed in yet — create an account first, then come back to subscribe.
+      if (res.status === 401) {
+        window.location.href = "/auth?mode=signup";
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setError(data.error ?? "Couldn't start checkout. Please try again.");
+    } catch {
+      setError("Couldn't reach checkout. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <section id="pricing" className="py-[72px]">
@@ -95,9 +124,14 @@ export function Pricing() {
               </li>
             ))}
           </ul>
-          <Button full href="/auth?mode=signup">
-            Get Stara Pro
+          <Button full type="button" onClick={startCheckout} disabled={loading}>
+            {loading ? "Starting…" : "Get Stara Pro"}
           </Button>
+          {error && (
+            <p className="mt-2.5 text-center text-[13px] text-red-400" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         <p className="mt-5 text-[12.5px] text-muted">
