@@ -49,7 +49,8 @@ Template is `.env.local.example`. Current state:
 - ✅ `NEXT_PUBLIC_SUPABASE_ANON_KEY` = a `sb_publishable_...` key (Supabase's NEW key format — works with supabase-js 2.107)
 - ✅ `SUPABASE_SERVICE_ROLE_KEY` = a `sb_secret_...` key (works incl. the admin API)
 - ✅ `ANTHROPIC_API_KEY` = set, **funded** ($5 credits), verified working
-- ⬜ `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` — empty (TODO)
+- ✅ `STRIPE_SECRET_KEY` + `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` = **test-mode** keys, set & verified working. `STRIPE_PRICE_MONTHLY` ($8/mo) + `STRIPE_PRICE_YEARLY` ($72/yr) = set & validated against the Stripe API.
+- ⬜ `STRIPE_WEBHOOK_SECRET` — still empty; comes from `stripe listen` (local) or the registered dashboard endpoint (prod). Webhook handler itself is verified via a signed test event.
 - ⬜ `RESEND_API_KEY`, `CRON_SECRET` — empty (TODO)
 > After editing `.env.local` you MUST restart the dev server (Next reads env at startup). To edit it for the user: `open -e <path>/.env.local`.
 
@@ -121,7 +122,7 @@ public/logo.png (the triangle mark) · public/starafinance.png (old S, deletable
 ## 11. WHAT TO DO NEXT — backend phase (in order)
 
 ### A) Stripe — subscriptions + paywall  ✅ BUILT (gated) — ⚠️ needs user keys to go live
-**Status:** All code below is written and gated on env presence — typechecks clean; routes verified returning 401/401/503 while unconfigured, and the pricing CTA redirects unauthed users to `/auth?mode=signup`. Goes live once the keys are added. New files: `lib/stripe.ts` (`getStripe()`, nullable), `lib/supabase/admin.ts` (`createAdminClient()`, service-role, no cookies), `app/api/{checkout,portal,webhooks}/route.ts`, `components/app/ManageBilling.tsx`. Wired: `components/landing/Pricing.tsx` CTA + Settings "Manage billing".
+**Status:** Built, gated, and **verified live with the user's test-mode keys** — both Price IDs validated ($8/mo, $72/yr); an authenticated `/api/checkout` creates real `cs_test_` Checkout sessions for both plans; a signed `customer.subscription.updated` event flips `profiles` from trialing→active (status/plan/customer all written via the service-role client). Test keys + Price IDs are in `.env.local`; only `STRIPE_WEBHOOK_SECRET` remains (from `stripe listen` locally or the dashboard endpoint in prod). The Stripe CLI is **not installed** yet — `brew install stripe/stripe-cli/stripe` then `stripe login` to do a real local end-to-end. New files: `lib/stripe.ts` (`getStripe()`, nullable), `lib/supabase/admin.ts` (`createAdminClient()`, service-role, no cookies), `app/api/{checkout,portal,webhooks}/route.ts`, `components/app/ManageBilling.tsx`. Wired: `components/landing/Pricing.tsx` CTA + Settings "Manage billing".
 **User still provides:** create two **recurring** prices in the Stripe dashboard — **$8/month** and **$72/year** — and share the two **Price IDs** (safe to paste). Add `STRIPE_SECRET_KEY` + `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` to `.env.local`; put the Price IDs in `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`. Then register the webhook (step 5) to get `STRIPE_WEBHOOK_SECRET`.
 **What was built (all gated on env presence, like the other services):**
 1. `lib/stripe.ts` — `new Stripe(process.env.STRIPE_SECRET_KEY!)`.
