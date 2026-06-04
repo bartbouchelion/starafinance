@@ -2,26 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Base / global styles for Stara Finance.
+   Tailwind handles most styling in components; this file covers the things
+   that are awkward as utilities: the ambient background, fonts, and headings.
+--------------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #08090a;
+  color: #ffffff;
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Soft green glow in the upper corners */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(620px 420px at 72% -8%, rgba(74, 222, 128, 0.15), transparent 70%),
+    radial-gradient(560px 380px at 12% 2%, rgba(21, 128, 61, 0.13), transparent 66%);
+}
+
+/* Very subtle film grain so flat areas don't band */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /* Tabular, monospace figures for money amounts */
+  .num {
+    font-family: var(--font-num), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Green gradient clipped to text (used on the headline accent + checkmarks) */
+  .text-gradient {
+    background: linear-gradient(135deg, #4ade80 0%, #15803d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }

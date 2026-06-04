@@ -1,0 +1,202 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowRight, MessageSquare, Target, PieChart, CreditCard } from "lucide-react";
+import { Card } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { PageTitle } from "@/components/app/PageTitle";
+import { createClient } from "@/lib/supabase/server";
+import { money } from "@/lib/format";
+
+const CATEGORIES = [
+  { key: "housing", label: "Housing" },
+  { key: "food", label: "Food" },
+  { key: "transport", label: "Transport" },
+  { key: "entertainment", label: "Entertainment" },
+  { key: "other", label: "Other" },
+] as const;
+
+const quickLinks = [
+  { label: "Ask the coach", href: "/chat", Icon: MessageSquare },
+  { label: "Review goals", href: "/goals", Icon: Target },
+  { label: "Analyze spending", href: "/spending", Icon: PieChart },
+  { label: "Plan debt payoff", href: "/debt", Icon: CreditCard },
+];
+
+export default async function DashboardPage() {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+
+  const [{ data: profile }, { data: budgets }, { data: goals }] = await Promise.all([
+    supabase.from("profiles").select("monthly_income").eq("user_id", user.id).single(),
+    supabase
+      .from("budgets")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1),
+    supabase
+      .from("goals")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const budget = budgets?.[0];
+  const income = Number(profile?.monthly_income ?? 0);
+  const expenses = budget
+    ? CATEGORIES.reduce((sum, c) => sum + Number(budget[c.key] ?? 0), 0)
+    : 0;
+  const left = income - expenses;
+
+  return (
+    <div className="mx-auto max-w-[1000px]">
+      <PageTitle title="Dashboard" subtitle="Here's where your money stands this month." />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="Monthly income" value={money(income)} />
+        <Stat label="Expenses" value={money(expenses)} />
+        <Stat label="Left over" value={money(left)} highlight />
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-[17px]">This month&apos;s budget</h2>
+            <Link href="/onboarding" className="text-[13px] text-accent-light hover:underline">
+              Edit
+            </Link>
+          </div>
+          {budget ? (
+            CATEGORIES.map((c) => (
+              <BudgetRow
+                key={c.key}
+                label={c.label}
+                amount={Number(budget[c.key] ?? 0)}
+                income={income || 1}
+              />
+            ))
+          ) : (
+            <EmptyHint href="/onboarding" label="Set up your budget" />
+          )}
+        </Card>
+
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-[17px]">Goals</h2>
+            <Link href="/goals" className="text-[13px] text-accent-light hover:underline">
+              View all
+            </Link>
+          </div>
+          {goals && goals.length ? (
+            <div className="flex flex-col gap-4">
+              {goals.slice(0, 3).map((g: any) => {
+                const target = Number(g.target_amount);
+                const saved = Number(g.saved_amount);
+                return (
+                  <div key={g.id}>
+                    <div className="mb-1.5 flex justify-between text-[14px]">
+                      <span>{g.name}</span>
+                      <span className="num text-muted">
+                        {money(saved)} / {money(target)}
+                      </span>
+                    </div>
+                    <ProgressBar value={target > 0 ? (saved / target) * 100 : 0} />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyHint href="/goals" label="Add your first goal" />
+          )}
+        </Card>
+      </div>
+
+      <Card className="mt-4 border-accent/30">
+        <div className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-accent">
+          Weekly tip
+        </div>
+        <p className="text-[15px] leading-relaxed text-[#d4dae3]">
+          {left > 0
+            ? `You have ${money(left)} unspent this month. Sending even half of it to your top goal speeds up your timeline.`
+            : "Your budget is fully allocated. Ask the coach where you could trim to free up savings."}
+        </p>
+      </Card>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {quickLinks.map(({ label, href, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex items-center justify-between rounded-card border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-[#2f3a31]"
+          >
+            <span className="flex items-center gap-3 text-[14.5px]">
+              <Icon size={18} className="text-accent-light" />
+              {label}
+            </span>
+            <ArrowRight
+              size={16}
+              className="text-muted transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  highlight = false,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={`rounded-card border bg-surface p-5 ${highlight ? "border-accent/30" : "border-border"}`}
+    >
+      <div className="text-[13px] text-muted">{label}</div>
+      <div
+        className={`mt-1 font-display text-[28px] font-semibold tabular-nums ${highlight ? "text-gradient" : ""}`}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function BudgetRow({
+  label,
+  amount,
+  income,
+}: {
+  label: string;
+  amount: number;
+  income: number;
+}) {
+  return (
+    <div className="mb-3 last:mb-0">
+      <div className="mb-1.5 flex justify-between text-[14px]">
+        <span className="text-[#cdd3dd]">{label}</span>
+        <span className="num font-semibold">{money(amount)}</span>
+      </div>
+      <ProgressBar value={(amount / income) * 100} />
+    </div>
+  );
+}
+
+function EmptyHint({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-1.5 text-[14px] text-accent-light hover:underline"
+    >
+      {label} <ArrowRight size={15} />
+    </Link>
+  );
+}
