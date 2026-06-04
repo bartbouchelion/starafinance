@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { AiDisclaimer } from "@/components/Disclaimer";
@@ -73,6 +74,11 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: T
     }
   }
 
+  async function remove(id: string) {
+    await createClient().from("transactions").delete().eq("id", id);
+    router.refresh();
+  }
+
   return (
     <>
       <Card>
@@ -109,10 +115,20 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: T
             {initialTransactions.map((t) => (
               <div
                 key={t.id}
-                className="flex justify-between border-b border-border py-2 text-[14px] last:border-0"
+                className="flex items-center justify-between gap-3 border-b border-border py-2 text-[14px] last:border-0"
               >
                 <span className="text-[#cdd3dd]">{t.description}</span>
-                <span className="num text-muted">{money(Number(t.amount))}</span>
+                <div className="flex items-center gap-3">
+                  <span className="num text-muted">{money(Number(t.amount))}</span>
+                  <button
+                    type="button"
+                    onClick={() => remove(t.id)}
+                    aria-label={`Delete ${t.description}`}
+                    className="text-muted transition-colors hover:text-red-400"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

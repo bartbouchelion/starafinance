@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
+import { ForgotPassword } from "@/components/auth/ForgotPassword";
 
 export function AuthForm() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export function AuthForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [forgot, setForgot] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +69,10 @@ export function AuthForm() {
     setNotice("");
   }
 
+  if (forgot) {
+    return <ForgotPassword onBack={() => setForgot(false)} />;
+  }
+
   return (
     <div className="w-full max-w-[400px] rounded-card border border-border bg-surface p-7 shadow-chat">
       <h1 className="text-[24px]">
@@ -94,6 +100,16 @@ export function AuthForm() {
           minLength={6}
           autoComplete={isSignup ? "new-password" : "current-password"}
         />
+
+        {!isSignup ? (
+          <button
+            type="button"
+            onClick={() => setForgot(true)}
+            className="-mt-1 self-end text-[13px] text-accent-light hover:underline"
+          >
+            Forgot password?
+          </button>
+        ) : null}
 
         {error ? <p className="text-[13px] text-red-400">{error}</p> : null}
         {notice ? <p className="text-[13px] text-accent-light">{notice}</p> : null}
