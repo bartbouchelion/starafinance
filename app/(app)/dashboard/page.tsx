@@ -206,7 +206,7 @@ function Stat({
     >
       <div className="text-[13px] text-muted">{label}</div>
       <div
-        className={`mt-1 font-display text-[28px] font-semibold tabular-nums ${highlight ? "text-gradient" : ""}`}
+        className={`num mt-1 text-[28px] font-semibold ${highlight ? "text-gradient" : ""}`}
       >
         {value}
       </div>

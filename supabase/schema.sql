@@ -67,11 +67,12 @@ create table if not exists public.transactions (
 create table if not exists public.debts (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null references auth.users (id) on delete cascade,
-  name          text not null,
-  balance       numeric not null default 0,
-  interest_rate numeric not null default 0,
-  min_payment   numeric not null default 0,
-  created_at    timestamptz not null default now()
+  name             text not null,
+  balance          numeric not null default 0,
+  starting_balance numeric,
+  interest_rate    numeric not null default 0,
+  min_payment      numeric not null default 0,
+  created_at       timestamptz not null default now()
 );
 
 -- 7. weekly_digests
@@ -160,3 +161,29 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ===========================================================================
+-- Debt payoff progress — track each debt's opening balance so the app can show
+-- a payoff progress bar. Idempotent; safe to re-run on an existing project.
+-- ===========================================================================
+
+alter table public.debts add column if not exists starting_balance numeric;
+update public.debts set starting_balance = balance where starting_balance is null;
+
+-- Default starting_balance to the opening balance when a debt is created.
+create or replace function public.set_debt_starting_balance()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.starting_balance is null then
+    new.starting_balance := new.balance;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists set_debt_starting_balance on public.debts;
+create trigger set_debt_starting_balance
+  before insert on public.debts
+  for each row execute function public.set_debt_starting_balance();

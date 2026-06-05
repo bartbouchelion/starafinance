@@ -3,9 +3,10 @@
 import { useState } from "react";
 import type { FormEvent, InputHTMLAttributes } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Check } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { AiDisclaimer } from "@/components/Disclaimer";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/format";
@@ -16,6 +17,7 @@ type Debt = {
   balance: number;
   interest_rate: number;
   min_payment: number;
+  starting_balance?: number | null;
 };
 type Method = "avalanche" | "snowball";
 
@@ -24,18 +26,32 @@ export function DebtPlanner({ initialDebts }: { initialDebts: Debt[] }) {
   const [method, setMethod] = useState<Method>("avalanche");
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payBusy, setPayBusy] = useState(false);
+  const [payError, setPayError] = useState("");
 
-  const debts = initialDebts.map((d) => ({
-    ...d,
-    balance: Number(d.balance),
-    interest_rate: Number(d.interest_rate),
-    min_payment: Number(d.min_payment),
-  }));
-  const ordered = [...debts].sort((a, b) =>
-    method === "avalanche" ? b.interest_rate - a.interest_rate : a.balance - b.balance,
-  );
-  const totalBalance = debts.reduce((s, d) => s + d.balance, 0);
-  const totalMin = debts.reduce((s, d) => s + d.min_payment, 0);
+  const debts = initialDebts.map((d) => {
+    const balance = Number(d.balance);
+    const startingRaw = Number(d.starting_balance ?? d.balance);
+    return {
+      ...d,
+      balance,
+      interest_rate: Number(d.interest_rate),
+      min_payment: Number(d.min_payment),
+      starting: startingRaw > 0 ? startingRaw : balance,
+    };
+  });
+
+  // Paid-off debts sort to the bottom; the rest by the chosen strategy.
+  const ordered = [...debts].sort((a, b) => {
+    const ap = a.balance <= 0;
+    const bp = b.balance <= 0;
+    if (ap !== bp) return ap ? 1 : -1;
+    return method === "avalanche" ? b.interest_rate - a.interest_rate : a.balance - b.balance;
+  });
+  const totalBalance = debts.reduce((s, d) => s + Math.max(0, d.balance), 0);
+  const totalMin = debts.reduce((s, d) => s + (d.balance > 0 ? d.min_payment : 0), 0);
 
   async function addDebt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,6 +74,23 @@ export function DebtPlanner({ initialDebts }: { initialDebts: Debt[] }) {
     });
     setSaving(false);
     setAdding(false);
+    router.refresh();
+  }
+
+  async function pay(id: string, balance: number, event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const amount = Number(payAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setPayError("Enter an amount greater than 0.");
+      return;
+    }
+    setPayBusy(true);
+    setPayError("");
+    const next = Math.max(0, balance - amount);
+    await createClient().from("debts").update({ balance: next }).eq("id", id);
+    setPayBusy(false);
+    setPayingId(null);
+    setPayAmount("");
     router.refresh();
   }
 
@@ -135,54 +168,125 @@ export function DebtPlanner({ initialDebts }: { initialDebts: Debt[] }) {
           <div className="mb-4 grid gap-4 sm:grid-cols-2">
             <Card>
               <div className="text-[13px] text-muted">Total debt</div>
-              <div className="num mt-1 font-display text-[26px] font-semibold">
-                {money(totalBalance)}
-              </div>
+              <div className="num mt-1 text-[26px] font-semibold">{money(totalBalance)}</div>
             </Card>
             <Card>
               <div className="text-[13px] text-muted">Minimum payments / month</div>
-              <div className="num mt-1 font-display text-[26px] font-semibold">
-                {money(totalMin)}
-              </div>
+              <div className="num mt-1 text-[26px] font-semibold">{money(totalMin)}</div>
             </Card>
           </div>
 
           <div className="flex flex-col gap-3">
-            {ordered.map((d, i) => (
-              <Card key={d.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold ${
-                      i === 0 ? "bg-grad-accent text-white" : "border border-border text-muted"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <div>
-                    <div className="text-[15px] font-semibold">{d.name}</div>
-                    <div className="text-[13px] text-muted">
-                      {d.interest_rate}% APR · min {money(d.min_payment)}/mo
+            {ordered.map((d, i) => {
+              const paidOff = d.balance <= 0;
+              const paid = Math.max(0, d.starting - d.balance);
+              const progress = paidOff ? 100 : d.starting > 0 ? (paid / d.starting) * 100 : 0;
+              return (
+                <Card key={d.id}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold ${
+                          paidOff || i === 0 ? "bg-grad-accent text-white" : "border border-border text-muted"
+                        }`}
+                      >
+                        {paidOff ? <Check size={16} /> : i + 1}
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+                          {d.name}
+                          {paidOff ? (
+                            <span className="rounded-full border border-accent/25 bg-accent/[0.12] px-2.5 py-0.5 text-[12px] font-semibold text-[#86efac]">
+                              🎉 Paid off!
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="text-[13px] text-muted">
+                          {d.interest_rate}% APR · min {money(d.min_payment)}/mo
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <div className="num text-[16px] font-semibold">{money(d.balance)}</div>
+                        {!paidOff && i === 0 ? (
+                          <div className="text-[12px] font-semibold text-accent-light">Pay this first</div>
+                        ) : null}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => remove(d.id)}
+                        aria-label={`Remove ${d.name}`}
+                        className="text-muted transition-colors hover:text-red-400"
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <div className="num text-[16px] font-semibold">{money(d.balance)}</div>
-                    {i === 0 ? (
-                      <div className="text-[12px] font-semibold text-accent-light">Pay this first</div>
-                    ) : null}
+
+                  <div className="mt-3">
+                    <ProgressBar value={progress} />
+                    <div className="mt-1.5 flex justify-between text-[12px] text-muted">
+                      <span className="num">{money(paid)} paid</span>
+                      <span className="num">{money(d.starting)} total</span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(d.id)}
-                    aria-label={`Remove ${d.name}`}
-                    className="text-muted transition-colors hover:text-red-400"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </Card>
-            ))}
+
+                  {!paidOff ? (
+                    <div className="mt-3">
+                      {payingId === d.id ? (
+                        <form
+                          onSubmit={(e) => pay(d.id, d.balance, e)}
+                          className="flex items-end gap-2"
+                        >
+                          <label className="flex flex-1 flex-col gap-1.5 sm:max-w-[220px]">
+                            <span className="text-[12.5px] font-medium text-muted">Payment amount ($)</span>
+                            <input
+                              type="number"
+                              min="1"
+                              step="0.01"
+                              value={payAmount}
+                              onChange={(e) => setPayAmount(e.target.value)}
+                              placeholder="100"
+                              autoFocus
+                              className="rounded-[10px] border border-border bg-surface-2 px-3 py-2 text-[14px] text-text outline-none placeholder:text-[#5b626d] focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
+                            />
+                          </label>
+                          <Button type="submit" disabled={payBusy}>
+                            {payBusy ? "…" : "Pay"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => {
+                              setPayingId(null);
+                              setPayError("");
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </form>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setPayingId(d.id);
+                            setPayAmount("");
+                            setPayError("");
+                          }}
+                        >
+                          <Plus size={14} /> Add payment
+                        </Button>
+                      )}
+                      {payError && payingId === d.id ? (
+                        <p className="mt-2 text-[13px] text-red-400">{payError}</p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </Card>
+              );
+            })}
           </div>
 
           <p className="mt-4 text-[13px] text-muted">
