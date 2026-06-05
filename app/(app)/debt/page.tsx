@@ -19,7 +19,7 @@ export default async function DebtPage() {
   return (
     <div className="mx-auto max-w-[820px]">
       <PageTitle
-        title="💳 Debt payoff planner"
+        title="Debt payoff planner 💳"
         subtitle="Choose a strategy and tackle your balances in the smartest order."
       />
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}

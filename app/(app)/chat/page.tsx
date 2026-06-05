@@ -23,7 +23,7 @@ export default async function ChatPage() {
   return (
     <div className="mx-auto flex max-w-[820px] flex-col">
       <PageTitle
-        title="💬 AI coach"
+        title="AI coach 💬"
         subtitle="Ask anything about your budget, savings, or debt — in plain English."
       />
       <ChatClient initialMessages={initialMessages} />

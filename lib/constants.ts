@@ -26,32 +26,32 @@ export type Feature = {
 
 export const FEATURES: Feature[] = [
   {
-    icon: "◔",
+    icon: "💬",
     title: "AI budget chat",
     description:
       "Describe your income and expenses in your own words. The coach builds a monthly plan and explains every dollar — and remembers the conversation.",
   },
   {
-    icon: "◎",
+    icon: "🎯",
     title: "Goal tracker",
     description:
       "Set goals like an emergency fund or a trip. Stara works out how much to set aside each week and shows your progress.",
   },
   {
-    icon: "◐",
+    icon: "💸",
     title: "Spending analyzer",
     description:
       "Paste recent purchases. Stara spots the quiet leaks and gives you two or three painless fixes — no shame, just clarity.",
   },
   {
-    icon: "◑",
+    icon: "💳",
     title: "Debt payoff planner",
     wide: true,
     description:
       "Enter your balances and rates. Choose avalanche (least interest) or snowball (quick wins) and get a clear, ordered plan to debt-free — with a payoff date you can actually see.",
   },
   {
-    icon: "◒",
+    icon: "📬",
     title: "Weekly digest",
     description:
       "A short Monday email: how your spending is trending, whether you're on track, and one thing to do this week.",

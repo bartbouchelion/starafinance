@@ -86,7 +86,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1000px]">
-      <PageTitle title="📊 Dashboard" subtitle="Here's where your money stands this month." />
+      <PageTitle title="Dashboard 📊" subtitle="Here's where your money stands this month." />
 
       <Reveal>
         <div className="grid gap-4 sm:grid-cols-3">

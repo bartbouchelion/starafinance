@@ -10,7 +10,7 @@ import { AiDisclaimer } from "@/components/Disclaimer";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/format";
 
-type Txn = { id: string; description: string; amount: number };
+type Txn = { id: string; description: string; amount: number; logged_at: string };
 
 // "Starbucks 5.40" -> { description: "Starbucks", amount: 5.4 }
 function parseLine(line: string): { description: string; amount: number } | null {
@@ -22,12 +22,20 @@ function parseLine(line: string): { description: string; amount: number } | null
   return { description, amount };
 }
 
+function fmtDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
 export function SpendingClient({ initialTransactions }: { initialTransactions: Txn[] }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState("");
   const [error, setError] = useState("");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -52,9 +60,15 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: T
     }
 
     if (parsed.length) {
-      await supabase
-        .from("transactions")
-        .insert(parsed.map((p) => ({ user_id: user.id, description: p.description, amount: p.amount })));
+      const loggedAt = new Date(`${date}T12:00:00`).toISOString();
+      await supabase.from("transactions").insert(
+        parsed.map((p) => ({
+          user_id: user.id,
+          description: p.description,
+          amount: p.amount,
+          logged_at: loggedAt,
+        })),
+      );
       setText("");
       router.refresh();
     }
@@ -90,7 +104,16 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: T
             placeholder={"Paste purchases, one per line:\nStarbucks  5.40\nUber  18.20\nNetflix  15.49\nGrocery  62.10"}
             className="resize-y rounded-[10px] border border-border bg-surface-2 px-3.5 py-2.5 text-[14px] text-text outline-none placeholder:text-[#5b626d] focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
           />
-          <div>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[12.5px] font-medium text-muted">Date of these purchases</span>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="rounded-[10px] border border-border bg-surface-2 px-3 py-2 text-[14px] text-text outline-none [color-scheme:dark] focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
+              />
+            </label>
             <Button type="submit" disabled={busy}>
               {busy ? "Analyzing…" : "Save & analyze"}
             </Button>
@@ -117,7 +140,10 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: T
                 key={t.id}
                 className="flex items-center justify-between gap-3 border-b border-border py-2 text-[14px] last:border-0"
               >
-                <span className="text-[#cdd3dd]">{t.description}</span>
+                <div className="flex min-w-0 items-baseline gap-2.5">
+                  <span className="truncate text-[#cdd3dd]">{t.description}</span>
+                  <span className="shrink-0 text-[12px] text-muted">{fmtDate(t.logged_at)}</span>
+                </div>
                 <div className="flex items-center gap-3">
                   <span className="num text-muted">{money(Number(t.amount))}</span>
                   <button

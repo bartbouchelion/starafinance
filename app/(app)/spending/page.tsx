@@ -12,7 +12,7 @@ export default async function SpendingPage() {
 
   const { data: txns } = await supabase
     .from("transactions")
-    .select("id, description, amount")
+    .select("id, description, amount, logged_at")
     .eq("user_id", user.id)
     .order("logged_at", { ascending: false })
     .limit(30);
@@ -20,7 +20,7 @@ export default async function SpendingPage() {
   return (
     <div className="mx-auto max-w-[820px]">
       <PageTitle
-        title="💸 Spending analyzer"
+        title="Spending analyzer 💸"
         subtitle="Paste recent purchases and get a plain-English read on where your money goes."
       />
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}

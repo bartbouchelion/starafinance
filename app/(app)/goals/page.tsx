@@ -21,7 +21,7 @@ export default async function GoalsPage() {
   return (
     <div className="mx-auto max-w-[820px]">
       <PageTitle
-        title="🎯 Goals"
+        title="Goals 🎯"
         subtitle="Set a target and a date — Stara works out the weekly amount."
       />
 

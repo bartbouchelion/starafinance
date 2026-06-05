@@ -21,7 +21,7 @@ export default async function StocksPage() {
   return (
     <div className="mx-auto max-w-[820px]">
       <PageTitle
-        title="📈 Stocks on the rise"
+        title="Stocks on the rise 📈"
         subtitle="Major stocks that are up today — refreshed daily."
       />
 
