@@ -13,7 +13,7 @@ export function LogoMark({ size = 28 }: { size?: number }) {
       style={{ width: size, height: size }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="" className="h-full w-full object-cover" />
+      <img src="/logo-mark.png" alt="" className="h-full w-full object-cover" />
     </span>
   );
 }

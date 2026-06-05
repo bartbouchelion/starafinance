@@ -6,6 +6,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Reveal } from "@/components/Reveal";
 import { PageTitle } from "@/components/app/PageTitle";
 import { SpendingChart } from "@/components/app/SpendingChart";
+import { SpendRing } from "@/components/app/SpendRing";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
 
@@ -85,13 +86,13 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1000px]">
-      <PageTitle title="Dashboard" subtitle="Here's where your money stands this month." />
+      <PageTitle title="📊 Dashboard" subtitle="Here's where your money stands this month." />
 
       <Reveal>
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat label="Monthly income" value={money(income)} />
           <Stat label="Expenses" value={money(expenses)} />
-          <Stat label="Left over" value={money(left)} highlight />
+          <Stat label="Left over" value={money(left)} highlight={left >= 0} negative={left < 0} />
         </div>
       </Reveal>
 
@@ -167,6 +168,10 @@ export default async function DashboardPage() {
         <SpendingChart data={chartData} />
       </Reveal>
 
+      <Reveal delay={180}>
+        <SpendRing income={income} expenses={expenses} />
+      </Reveal>
+
       <Reveal delay={200}>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {quickLinks.map(({ label, href, Icon }) => (
@@ -195,21 +200,23 @@ function Stat({
   label,
   value,
   highlight = false,
+  negative = false,
 }: {
   label: string;
   value: string;
   highlight?: boolean;
+  negative?: boolean;
 }) {
+  const border = negative
+    ? "border-red-500/45"
+    : highlight
+      ? "border-accent/30"
+      : "border-border";
+  const valueColor = negative ? "text-red-400" : highlight ? "text-gradient" : "";
   return (
-    <div
-      className={`rounded-card border bg-surface p-5 ${highlight ? "border-accent/30" : "border-border"}`}
-    >
+    <div className={`rounded-card border bg-surface p-5 ${border}`}>
       <div className="text-[13px] text-muted">{label}</div>
-      <div
-        className={`num mt-1 text-[28px] font-semibold ${highlight ? "text-gradient" : ""}`}
-      >
-        {value}
-      </div>
+      <div className={`num mt-1 text-[28px] font-semibold ${valueColor}`}>{value}</div>
     </div>
   );
 }

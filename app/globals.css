@@ -60,9 +60,9 @@ h3 {
 }
 
 @layer utilities {
-  /* Tabular, monospace figures for money amounts */
+  /* Money figures: brand display font (Sora) with aligned tabular digits */
   .num {
-    font-family: var(--font-num), ui-monospace, monospace;
+    font-family: var(--font-display), system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
   }
 

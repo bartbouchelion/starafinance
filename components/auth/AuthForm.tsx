@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent, InputHTMLAttributes } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { ForgotPassword } from "@/components/auth/ForgotPassword";
@@ -19,6 +20,7 @@ export function AuthForm() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [forgot, setForgot] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,14 +94,28 @@ export function AuthForm() {
           placeholder="you@example.com"
           autoComplete="email"
         />
-        <Field
-          label="Password"
-          type="password"
-          name="password"
-          placeholder="••••••••"
-          minLength={6}
-          autoComplete={isSignup ? "new-password" : "current-password"}
-        />
+        <label className="flex flex-col gap-1.5 text-left">
+          <span className="text-[13px] font-medium text-muted">Password</span>
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              required
+              minLength={6}
+              placeholder="••••••••"
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              className="w-full rounded-[10px] border border-border bg-surface-2 px-3.5 py-2.5 pr-11 text-[14px] text-text outline-none transition-colors placeholder:text-[#5b626d] focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-text"
+            >
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
+        </label>
 
         {!isSignup ? (
           <button
