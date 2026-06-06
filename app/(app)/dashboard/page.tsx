@@ -92,7 +92,13 @@ export default async function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat label="Monthly income" value={money(income)} />
           <Stat label="Expenses" value={money(expenses)} />
-          <Stat label="Left over" value={money(left)} highlight={left >= 0} negative={left < 0} />
+          <Stat
+          label="Left over"
+          value={money(left)}
+          highlight={left > 0}
+          zero={left === 0}
+          negative={left < 0}
+        />
         </div>
       </Reveal>
 
@@ -201,18 +207,28 @@ function Stat({
   value,
   highlight = false,
   negative = false,
+  zero = false,
 }: {
   label: string;
   value: string;
   highlight?: boolean;
   negative?: boolean;
+  zero?: boolean;
 }) {
   const border = negative
     ? "border-red-500/45"
-    : highlight
-      ? "border-accent/30"
-      : "border-border";
-  const valueColor = negative ? "text-red-400" : highlight ? "text-gradient" : "";
+    : zero
+      ? "border-yellow-500/45"
+      : highlight
+        ? "border-accent/30"
+        : "border-border";
+  const valueColor = negative
+    ? "text-red-400"
+    : zero
+      ? "text-yellow-300"
+      : highlight
+        ? "text-gradient"
+        : "";
   return (
     <div className={`rounded-card border bg-surface p-5 ${border}`}>
       <div className="text-[13px] text-muted">{label}</div>
