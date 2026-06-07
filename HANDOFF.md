@@ -6,6 +6,45 @@
 
 ---
 
+## 0. ⭐ LATEST STATE — read this first (updated 2026-06-07)
+
+**The whole app is built and the backend services are wired + verified. What's left is the Resend/Supabase SMTP config and the Vercel deploy.** Everything below is committed + pushed to `main` (`git@github.com:top5007/starafinance.git`). NOTE: §2–§5 and §11 below are older and partly out of date — trust THIS section where they differ.
+
+### Built & verified (in-browser)
+- **Full app**: landing (8 feature cards w/ emojis, "Eight tools", updated Hero copy), auth (sign in/up + **forgot-password OTP** flow + show/hide password eye), 3-step onboarding, dashboard, chat (live Claude), spending, debt, goals, settings.
+- **Stripe** subscriptions — `/api/checkout`, `/api/portal`, `/api/webhooks` (gated; `lib/stripe.ts`, `lib/supabase/admin.ts`). **Test-mode** keys + Price IDs in `.env.local`; webhook flips `profiles` to active/trialing; full CLI loop verified. Stripe CLI at `~/.local/bin/stripe`.
+- **Goals**: add-money + green progress bar + "🎉 you did it!" celebration + delete.
+- **Debt**: goals-style "Add payment" + payoff progress bar + "Paid off!" badge. The `debts.starting_balance` column + trigger migration is **DONE** (already run in Supabase; idempotent block also in `supabase/schema.sql`).
+- **Spending**: per-purchase **date picker** (sets `logged_at`) + per-row dates + delete; feeds the dashboard chart.
+- **Dashboard**: 6-month spending bar chart with $ labels atop bars + "spent $X more/less than last month"; **SpendRing** spent-vs-income gauge (green/yellow/red, light→dark); "Left over" card green / yellow(=$0) / red(negative).
+- **Stocks** (`/stocks`): live gainers via Yahoo public API (no key, daily cache; `lib/stocks.ts`).
+- **Net worth** (`/net-worth`) + **Credit score** (`/credit-score`) percentile checkers — real data (Fed SCF 2022 by age; national FICO distribution) in `lib/percentiles.ts`; circular `PercentileRing` (≥75 green / ≥25 yellow / <25 red) + always-encouraging messages.
+- **Resend weekly digest** — `app/api/cron/weekly-digest/route.ts` (gated) + `vercel.json` cron (Mondays 13:00 UTC). **Resend key set + `starafinance.com` verified**; a test email delivered to support@.
+- **Motion**: `PageTransition` (route-change fade) + `Reveal` (scroll fade). **Logo** = white star+bolt at `public/logo.png` (NOT the old triangle). **Money font**: `.num` now renders in Sora (display), not mono.
+
+### Env (`.env.local`) — ALL set locally
+Supabase URL/anon/service ✅ · `ANTHROPIC_API_KEY` ✅ · Stripe **test** secret/publishable + `STRIPE_PRICE_MONTHLY` (`price_1TeRZ62NT4qeUjeWqe9hQ3ZU`, $8) + `STRIPE_PRICE_YEARLY` (`price_1TeRa82NT4qeUjeW3VFwQC5p`, $72) + `STRIPE_WEBHOOK_SECRET` (CLI secret) ✅ · `RESEND_API_KEY` ✅ (domain verified) · `CRON_SECRET` ✅.
+
+### Misc
+- Test login: **`demo-20249@stara.test` / `StaraDemo_4270`** (a real account `bartbouchelion@gmail.com` also exists).
+- Scheduled remote routine `trig_0175ARvybqGCez3KaepZcpoe` auto-refreshes net-worth data when the **2025 SCF** publishes (~Nov 2026); GitHub is connected to claude.ai for it.
+
+### ✅ REMAINING WORK (in order)
+**1. Finish Resend email (Supabase dashboard):**
+- (Optional) test a digest: `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/weekly-digest` (emails active users, incl. the real gmail).
+- **Password-reset codes from support@**: Supabase → Auth → **SMTP Settings** → custom SMTP: host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key, sender `support@starafinance.com`.
+- Supabase → Auth → **Email Templates → "Reset Password"** → include the code: `Your Stara reset code is {{ .Token }}`.
+
+**2. Vercel deploy:**
+- Import repo `top5007/starafinance` in Vercel; add **every** `.env.local` var to Vercel env; set `NEXT_PUBLIC_SITE_URL` to the prod URL.
+- Deploy → Stripe Dashboard → **Webhooks** → add endpoint `https://<deployed>/api/webhooks` for `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` → copy signing secret → set `STRIPE_WEBHOOK_SECRET` in Vercel → redeploy.
+- Connect domain `starafinance.com` (Vercel → Domains + registrar DNS); set `NEXT_PUBLIC_SITE_URL=https://starafinance.com`.
+- **Real payments**: Stripe is in **test mode** now. For live charges, create **live** recurring prices ($8/mo, $72/yr) and put live `sk_`/`pk_` keys + live Price IDs + live webhook secret in Vercel. (OK to deploy in test mode first, then swap.)
+
+**To continue in a new chat:** say *"Read HANDOFF.md and continue — start with [Resend SMTP / Vercel deploy]."*
+
+---
+
 ## 1. What it is
 **Stara Finance** — an AI personal-finance coaching web app. Users get a conversational AI advisor that helps them
 budget, set savings goals, understand spending, plan debt payoff, and get a weekly digest. Educational only, **not**
@@ -151,6 +190,5 @@ public/logo.png (the triangle mark) · public/starafinance.png (old S, deletable
 ---
 
 ## 12. Immediate next action
-Stripe (§11A) is **built & gated** and committed. To finish it: get the two Price IDs + Stripe keys from the user, drop them into `.env.local`, restart the dev server, then `stripe listen --forward-to localhost:3000/api/webhooks` for a local end-to-end test.
-Next unbuilt work: **Resend weekly-digest cron (§11B)**, then **Vercel deploy (§11C)**.
+**See §0 at the top — it's the authoritative current state.** In short: the app + all services are built, gated, and committed. Remaining: (1) Resend/Supabase **SMTP** config for password-reset emails, then (2) **Vercel deploy**. Stripe is in TEST mode — swap to live keys/prices/webhook for real payments at deploy.
 Optional cleanup: delete the unused `public/starafinance.png`.
