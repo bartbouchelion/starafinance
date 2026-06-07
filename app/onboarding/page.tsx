@@ -162,8 +162,10 @@ export default function OnboardingPage() {
         <div className="mt-7 flex items-center justify-between">
           <button
             type="button"
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
-            disabled={step === 0 || saving}
+            onClick={() =>
+              step === 0 ? router.push("/dashboard") : setStep((s) => Math.max(0, s - 1))
+            }
+            disabled={saving}
             className="text-[14px] text-muted transition-colors hover:text-text disabled:opacity-40"
           >
             Back
