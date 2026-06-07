@@ -9,13 +9,15 @@ const PROTECTED = [
   "/spending",
   "/debt",
   "/stocks",
+  "/net-worth",
+  "/credit-score",
   "/settings",
   "/onboarding",
 ];
 
 // Of those, these also require an active/trialing subscription (paywall).
 // Onboarding is excluded so brand-new users can finish setup.
-const PAYWALLED = ["/dashboard", "/chat", "/goals", "/spending", "/debt", "/stocks", "/settings"];
+const PAYWALLED = ["/dashboard", "/chat", "/goals", "/spending", "/debt", "/stocks", "/net-worth", "/credit-score", "/settings"];
 
 function matches(path: string, prefixes: string[]) {
   return prefixes.some((p) => path === p || path.startsWith(p + "/"));
@@ -70,6 +72,8 @@ export const config = {
     "/spending/:path*",
     "/debt/:path*",
     "/stocks/:path*",
+    "/net-worth/:path*",
+    "/credit-score/:path*",
     "/settings/:path*",
     "/onboarding/:path*",
   ],

@@ -56,6 +56,24 @@ export const FEATURES: Feature[] = [
     description:
       "A short Monday email: how your spending is trending, whether you're on track, and one thing to do this week.",
   },
+  {
+    icon: "📈",
+    title: "Stocks on the rise",
+    description:
+      "See which major stocks are up today at a glance — clean, organized, and refreshed daily.",
+  },
+  {
+    icon: "💰",
+    title: "Net worth percentile",
+    description:
+      "Enter your net worth and age to see exactly where you stand versus your peers, using real Federal Reserve data.",
+  },
+  {
+    icon: "💯",
+    title: "Credit score percentile",
+    description:
+      "Find out how your credit score ranks nationally — with an encouraging read on where you stand and where you're headed.",
+  },
 ];
 
 export const PRICING = {

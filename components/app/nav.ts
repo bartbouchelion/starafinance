@@ -5,6 +5,8 @@ import {
   PieChart,
   CreditCard,
   TrendingUp,
+  Wallet,
+  Gauge,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -17,5 +19,7 @@ export const APP_NAV: { label: string; href: string; Icon: LucideIcon }[] = [
   { label: "Spending", href: "/spending", Icon: PieChart },
   { label: "Debt", href: "/debt", Icon: CreditCard },
   { label: "Stocks", href: "/stocks", Icon: TrendingUp },
+  { label: "Net worth", href: "/net-worth", Icon: Wallet },
+  { label: "Credit score", href: "/credit-score", Icon: Gauge },
   { label: "Settings", href: "/settings", Icon: Settings },
 ];

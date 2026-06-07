@@ -16,8 +16,8 @@ export function Hero() {
         <p className="my-[22px] max-w-[31em] text-[18.5px] leading-[1.55] text-muted">
           Stara Finance is a personal finance platform with a built-in AI coach.
           Build a budget, set savings goals, understand your spending, plan your
-          debt payoff, and get a weekly nudge — all explained in plain English.
-          No spreadsheets. No jargon.
+          debt payoff, get a weekly nudge, and more! Everything&apos;s explained in
+          plain English. No spreadsheets. No jargon.
         </p>
         <div className="flex flex-wrap items-center gap-3.5">
           <Button href="/auth?mode=signup">Start free</Button>

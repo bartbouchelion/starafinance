@@ -34,15 +34,24 @@ export function SpendingChart({ data }: { data: MonthSpend[] }) {
         )}
       </p>
 
-      <div className="flex h-[150px] items-end gap-2 sm:gap-3">
+      <div className="flex h-[170px] items-end gap-2 sm:gap-3">
         {data.map((d) => {
-          const h = d.total > 0 ? Math.max((d.total / max) * 100, 6) : 0;
+          const h = d.total > 0 ? Math.max((d.total / max) * 88, 6) : 0;
           return (
             <div
               key={d.label}
-              className="flex h-full flex-1 items-end"
+              className="flex h-full flex-1 flex-col items-center justify-end gap-1"
               title={`${d.label}: ${money(d.total)}`}
             >
+              {d.total > 0 ? (
+                <div
+                  className={`num text-[10.5px] leading-none ${
+                    d.isCurrent ? "text-text" : "text-muted"
+                  }`}
+                >
+                  {money(d.total)}
+                </div>
+              ) : null}
               <div
                 className={`w-full rounded-t-[6px] transition-all ${
                   d.isCurrent ? "bg-grad-accent" : "bg-accent/25"
