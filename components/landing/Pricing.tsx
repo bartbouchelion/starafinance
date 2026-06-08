@@ -135,8 +135,9 @@ export function Pricing() {
         </div>
 
         <p className="mt-5 text-[12.5px] text-muted">
-          Starts with an {PRICING.trialDays}-day free trial. Cancel anytime
-          before it ends and you won&apos;t be charged.
+          {PRICING.trialDays}-day free trial — no card required. You&apos;re only
+          charged if you choose to subscribe after it ends, so there&apos;s
+          nothing to cancel.
         </p>
       </div>
     </section>

@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
-import { PRICING } from "@/lib/constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * Starts a Stripe Checkout Session for a subscription (monthly | yearly).
- * Collects a card up front and opens with an 8-day free trial. Returns { url }
- * for the client to redirect to. Gated: 401 if not signed in, 503 until Stripe
+ * Collects the card and starts billing immediately — the 7-day free trial is
+ * handled at the app level (signup), before checkout. Returns { url } to
+ * redirect to. Gated: 401 if not signed in, 503 until Stripe
  * (secret key + both Price IDs) is configured.
  */
 export async function POST(request: Request) {
@@ -52,9 +52,8 @@ export async function POST(request: Request) {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
-      payment_method_collection: "always", // collect card up front, even during the trial
+      payment_method_collection: "always", // collect the card to start the subscription
       subscription_data: {
-        trial_period_days: PRICING.trialDays,
         metadata: { user_id: user.id, plan },
       },
       success_url: `${siteUrl}/dashboard`,

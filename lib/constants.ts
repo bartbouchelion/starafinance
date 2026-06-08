@@ -77,7 +77,7 @@ export const FEATURES: Feature[] = [
 ];
 
 export const PRICING = {
-  trialDays: 8,
+  trialDays: 7,
   monthly: {
     priceLabel: "$8",
     per: "/ month",

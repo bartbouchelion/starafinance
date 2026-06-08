@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { hasAccess } from "@/lib/trial";
 
 // Routes that require a logged-in user.
 const PROTECTED = [
@@ -46,15 +47,13 @@ export async function middleware(request: NextRequest) {
   if (matches(path, PAYWALLED) && user) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("subscription_status")
+      .select("subscription_status, created_at, stripe_customer_id")
       .eq("user_id", user.id)
       .single();
 
-    const active =
-      profile?.subscription_status === "active" ||
-      profile?.subscription_status === "trialing";
-
-    if (!active) {
+    // Active subscriber, Stripe trial, or still inside the free signup trial.
+    // An expired free trial (trialing but past the window) falls through to the paywall.
+    if (!hasAccess(profile)) {
       const url = request.nextUrl.clone();
       url.pathname = "/pricing";
       return NextResponse.redirect(url);

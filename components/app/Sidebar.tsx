@@ -7,7 +7,7 @@ import { APP_NAV } from "@/components/app/nav";
 import { SignOutButton } from "@/components/app/SignOutButton";
 
 /** Desktop left sidebar (hidden on mobile — see MobileNav). */
-export function Sidebar() {
+export function Sidebar({ trialLabel }: { trialLabel?: string | null }) {
   const pathname = usePathname();
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-surface/40 p-4 md:flex">
@@ -36,9 +36,11 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-4 border-t border-border pt-4">
-        <div className="mb-3 rounded-[10px] border border-accent/25 bg-accent/[0.08] px-3 py-2.5 text-[12.5px] text-[#bbf7d0]">
-          Free trial · 7 days left
-        </div>
+        {trialLabel && (
+          <div className="mb-3 rounded-[10px] border border-accent/25 bg-accent/[0.08] px-3 py-2.5 text-[12.5px] text-[#bbf7d0]">
+            {trialLabel}
+          </div>
+        )}
         <SignOutButton className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-muted transition-colors hover:bg-surface hover:text-white" />
       </div>
     </aside>

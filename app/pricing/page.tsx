@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Pricing — Stara Finance" };
 const FAQ = [
   {
     q: "How does the free trial work?",
-    a: `You get full access for ${PRICING.trialDays} days. Cancel any time before it ends and you won't be charged.`,
+    a: `You get full access for ${PRICING.trialDays} days with no card required. After your trial, add a card to keep going — you're only charged once you subscribe, and there's nothing to cancel if you don't.`,
   },
   {
     q: "Can I switch between monthly and yearly?",

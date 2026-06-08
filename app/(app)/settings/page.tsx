@@ -5,6 +5,7 @@ import { PageTitle } from "@/components/app/PageTitle";
 import { SignOutButton } from "@/components/app/SignOutButton";
 import { ManageBilling } from "@/components/app/ManageBilling";
 import { createClient } from "@/lib/supabase/server";
+import { trialDaysLeft } from "@/lib/trial";
 
 export const metadata: Metadata = { title: "Settings — Stara Finance" };
 
@@ -17,15 +18,13 @@ export default async function SettingsPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("subscription_status, subscription_plan, trial_ends_at, stripe_customer_id")
+    .select("subscription_status, subscription_plan, created_at, stripe_customer_id")
     .eq("user_id", user.id)
     .single();
 
   const status: string = profile?.subscription_status ?? "trialing";
-  const trialEnds = profile?.trial_ends_at ? new Date(profile.trial_ends_at) : null;
-  const daysLeft = trialEnds
-    ? Math.max(0, Math.ceil((trialEnds.getTime() - Date.now()) / 86_400_000))
-    : null;
+  const daysLeft =
+    status === "trialing" ? trialDaysLeft(profile?.created_at) : null;
 
   const planLine =
     status === "active"
