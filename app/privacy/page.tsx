@@ -7,10 +7,6 @@ export const metadata: Metadata = { title: "Privacy Policy — Stara Finance" };
 export default function PrivacyPage() {
   return (
     <SimplePage title="Privacy Policy" subtitle="Last updated: June 2026">
-      <p className="rounded-lg border border-border bg-surface px-4 py-3 text-[13px] text-muted">
-        ⚠️ Placeholder copy — please have a professional review this before launch.
-      </p>
-
       <h2 className="mt-2 text-[20px]">What we collect</h2>
       <p>
         Your account email, the financial details you choose to enter (income,

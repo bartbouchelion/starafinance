@@ -7,10 +7,6 @@ export const metadata: Metadata = { title: "Terms of Service — Stara Finance" 
 export default function TermsPage() {
   return (
     <SimplePage title="Terms of Service" subtitle="Last updated: June 2026">
-      <p className="rounded-lg border border-border bg-surface px-4 py-3 text-[13px] text-muted">
-        ⚠️ Placeholder copy — please have a professional review this before launch.
-      </p>
-
       <h2 className="mt-2 text-[20px]">Educational use only</h2>
       <p>{AI_DISCLAIMER}</p>
 
