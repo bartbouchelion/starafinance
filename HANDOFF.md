@@ -8,6 +8,16 @@
 
 ## 0. ⭐ LATEST STATE — read this first (updated 2026-06-07)
 
+### 🚀 DEPLOY SESSION UPDATE (2026-06-07, later) — APP IS LIVE
+- **DEPLOYED & live on Vercel:** **https://starafinance.vercel.app** — verified (landing 200, auth-gating 307→/auth, `/api/*` up, no protection wall). Project `top5007s-projects/starafinance` (Hobby). Deployed via Vercel CLI (`~/.npm-global/bin/vercel` v54.9.1) with a personal token; **every CLI cmd needs `--scope top5007s-projects`**.
+- **All 11 secrets** pushed to Vercel **Production** env. `NEXT_PUBLIC_SITE_URL` is intentionally **unset** — checkout/portal fall back to the request origin, cron falls back to `https://starafinance.com`. Set it to `https://starafinance.com` only after the domain is connected.
+- **Reset emails DONE + VERIFIED:** Supabase Auth custom SMTP → Resend (`smtp.resend.com:465`, user `resend`, sender `support@starafinance.com`) + recovery template renders the `{{ .Token }}` code. Set via Supabase **Management API** (needs a PAT; one was used + should be revoked). A real reset-code email was delivered to the gmail. ✅
+- **Stripe is LIVE in production** 💳 — live secret key + live recurring prices (**$8/mo** `price_1TfuI92NT4qeUjeWsMJlIqCA`, **$72/yr** `price_1TfuI92NT4qeUjeWfvc5aXZp`, product `prod_UfElOtUmQOvpr4`) + live webhook (`https://starafinance.com/api/webhooks`, 3 events), all in **Vercel production** and verified (account `charges_enabled=True`; a real `cs_live_…` subscription session creates fine; webhook route 400s an unsigned POST). **`.env.local` deliberately still holds TEST keys for local dev — do NOT replace them.** Live keys live only in Vercel (encrypted). The old test-mode webhook was deleted.
+- **Custom domain LIVE:** **https://starafinance.com** (apex `A`→`76.76.21.21`) + `www`→apex **308** redirect, SSL auto-issued. Registrar = **Namecheap** (BasicDNS; left the Resend DKIM/SPF/DMARC TXT records intact). Verified: landing 200, `/dashboard`→307 `/auth`. `NEXT_PUBLIC_SITE_URL` still unset — not needed (apex request-origin is used automatically); pin it to `https://starafinance.com` only if desired (needs a redeploy).
+- **Still TODO (optional):** GitHub push-to-deploy (`vercel git connect` failed — needs the Vercel GitHub app installed on `top5007`); consider rotating the secrets pasted this session (Stripe live key, Supabase PAT `stara-smtp-setup`, Vercel token `stara-deploy`).
+- **⚠️ DEPLOY GOTCHA (important):** `vercel --prod` (upload-based) reliably fails on this project with `Error: Deployment not found` after the very first deploy. **Use `vercel redeploy <prod-deployment-url> --no-wait --scope top5007s-projects`** instead — server-side rebuild that picks up current Vercel env and auto-promotes the production domains (`starafinance.com`/`www`/`.vercel.app`). Then poll `vercel ls starafinance --scope top5007s-projects | grep <id>` for `● Ready`. Every CLI cmd needs `--scope top5007s-projects`.
+
+
 **The whole app is built and the backend services are wired + verified. What's left is the Resend/Supabase SMTP config and the Vercel deploy.** Everything below is committed + pushed to `main` (`git@github.com:top5007/starafinance.git`). NOTE: §2–§5 and §11 below are older and partly out of date — trust THIS section where they differ.
 
 ### Built & verified (in-browser)
