@@ -118,6 +118,7 @@ export default async function DashboardPage() {
                   label={c.label}
                   amount={Number(budget[c.key] ?? 0)}
                   income={income || 1}
+                  budgetTotal={expenses}
                 />
               ))
             ) : (
@@ -241,18 +242,37 @@ function BudgetRow({
   label,
   amount,
   income,
+  budgetTotal,
 }: {
   label: string;
   amount: number;
   income: number;
+  budgetTotal: number;
 }) {
+  // Each category's share of the total monthly budget.
+  const pct = budgetTotal > 0 ? Math.round((amount / budgetTotal) * 100) : 0;
+  const high = pct > 40; // one category eating >40% of the budget is a lot
   return (
     <div className="mb-3 last:mb-0">
-      <div className="mb-1.5 flex justify-between text-[14px]">
-        <span className="text-[#cdd3dd]">{label}</span>
+      <div className="mb-1.5 flex items-center justify-between text-[14px]">
+        <span className="flex items-center gap-2 text-[#cdd3dd]">
+          {label}
+          <span
+            className={`text-[12px] font-semibold ${
+              high ? "text-red-400" : "text-gradient"
+            }`}
+          >
+            {pct}%
+          </span>
+        </span>
         <span className="num font-semibold">{money(amount)}</span>
       </div>
       <ProgressBar value={(amount / income) * 100} />
+      {high && (
+        <p className="mt-1 text-[12px] text-red-400/90">
+          High — {pct}% of your budget goes to {label.toLowerCase()}.
+        </p>
+      )}
     </div>
   );
 }
