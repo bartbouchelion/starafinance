@@ -29,10 +29,27 @@ const num = IBM_Plex_Mono({
   display: "swap",
 });
 
+const DESCRIPTION =
+  "An AI personal finance coach: build a budget, set savings goals, understand your spending, and plan your debt payoff — all in plain English.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://starafinance.com",
+  ),
   title: `${BRAND.displayName} — ${BRAND.tagline}`,
-  description:
-    "An AI personal finance coach: build a budget, set savings goals, understand your spending, and plan your debt payoff — all in plain English.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: BRAND.displayName,
+    title: `${BRAND.displayName} — ${BRAND.tagline}`,
+    description: DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.displayName} — ${BRAND.tagline}`,
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
