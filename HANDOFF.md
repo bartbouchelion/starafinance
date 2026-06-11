@@ -18,7 +18,7 @@
 - **GitHub push-to-deploy CONNECTED & WORKING** ✅ — repo `top5007/starafinance` linked, `productionBranch=main`; `git push origin main` auto-builds + promotes to production (verified live). Preferred deploy path.
 - **⚠️ CRITICAL — git committer must be GitHub-associated:** commits MUST use an email linked to the `top5007` GitHub account, or Vercel **BLOCKS** the deploy (`readyState: BLOCKED` — *"GitHub could not associate the committer"*; build shows `. [0ms]`, looks like a stuck/UNKNOWN deploy). This repo's git identity is pinned (repo-local) to **`277581615+top5007@users.noreply.github.com`** — do NOT let it fall back to the global `barbouch@iu.edu`, which silently blocked every git deploy this session. Verify: `git config user.email`.
 - **⚠️ CLI deploy notes:** `vercel --prod` (upload-based) reliably fails here (`Error: Deployment not found`). For env-only changes (e.g. Stripe key rotation) use `vercel redeploy <prod-deployment-url> --no-wait --scope top5007s-projects` (reuses the build, applies current env, promotes). Every CLI cmd needs `--scope top5007s-projects`.
-- **Favicon = Stara star+bolt** — `app/favicon.ico` + `app/icon.png` + `app/apple-icon.png`, generated from `public/logo.png` via Pillow.
+- **Brand mark = green chevron** (2026-06-08, replaced the star) — `public/logo.png` (navbar/sidebar logo) + favicon set (`app/favicon.ico`/`icon.png`/`apple-icon.png`) + link-preview cards (`app/opengraph-image.png` + `twitter-image.png` = chevron + "starafinance" wordmark on black), all generated from the chevron via Pillow. Layout metadata now sets `metadataBase` + `openGraph`/`twitter`. Deleted the unused `public/starafinance.png`.
 - **Still TODO (optional):** revoke tokens pasted this session — Supabase PAT `stara-smtp-setup`, Vercel tokens `stara-deploy`/`stara-git`/`stara-fix`. (Stripe live key already rotated; the new key is in Vercel only.)
 
 
@@ -34,7 +34,7 @@
 - **Stocks** (`/stocks`): live gainers via Yahoo public API (no key, daily cache; `lib/stocks.ts`).
 - **Net worth** (`/net-worth`) + **Credit score** (`/credit-score`) percentile checkers — real data (Fed SCF 2022 by age; national FICO distribution) in `lib/percentiles.ts`; circular `PercentileRing` (≥75 green / ≥25 yellow / <25 red) + always-encouraging messages.
 - **Resend weekly digest** — `app/api/cron/weekly-digest/route.ts` (gated) + `vercel.json` cron (Mondays 13:00 UTC). **Resend key set + `starafinance.com` verified**; a test email delivered to support@.
-- **Motion**: `PageTransition` (route-change fade) + `Reveal` (scroll fade). **Logo** = white star+bolt at `public/logo.png` (NOT the old triangle). **Money font**: `.num` now renders in Sora (display), not mono.
+- **Motion**: `PageTransition` (route-change fade) + `Reveal` (scroll fade). **Logo** = green chevron at `public/logo.png` (see §0 brand-mark note; replaced the star). **Money font**: `.num` now renders in Sora (display), not mono.
 
 ### Env (`.env.local`) — ALL set locally
 Supabase URL/anon/service ✅ · `ANTHROPIC_API_KEY` ✅ · Stripe **test** secret/publishable + `STRIPE_PRICE_MONTHLY` (`price_1TeRZ62NT4qeUjeWqe9hQ3ZU`, $8) + `STRIPE_PRICE_YEARLY` (`price_1TeRa82NT4qeUjeW3VFwQC5p`, $72) + `STRIPE_WEBHOOK_SECRET` (CLI secret) ✅ · `RESEND_API_KEY` ✅ (domain verified) · `CRON_SECRET` ✅.
