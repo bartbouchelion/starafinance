@@ -48,6 +48,7 @@ const config: Config = {
         // Named "grad-*" so they don't collide with the bg-accent color utility.
         "grad-accent": "linear-gradient(135deg,#4ade80 0%,#15803d 100%)",
         "grad-accent-hover": "linear-gradient(135deg,#22c55e 0%,#14532d 100%)",
+        "grad-red": "linear-gradient(135deg,#f87171 0%,#991b1b 100%)",
       },
       keyframes: {
         up: {

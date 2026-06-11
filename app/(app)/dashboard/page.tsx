@@ -10,12 +10,13 @@ import { SpendRing } from "@/components/app/SpendRing";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
 
+// `limit` = the max healthy share of income (%) before the category is flagged.
 const CATEGORIES = [
-  { key: "housing", label: "Housing" },
-  { key: "food", label: "Food" },
-  { key: "transport", label: "Transport" },
-  { key: "entertainment", label: "Entertainment" },
-  { key: "other", label: "Other" },
+  { key: "housing", label: "Housing", limit: 30 },
+  { key: "food", label: "Food", limit: 15 },
+  { key: "transport", label: "Transport", limit: 15 },
+  { key: "entertainment", label: "Entertainment", limit: 10 },
+  { key: "other", label: "Other", limit: 30 },
 ] as const;
 
 const quickLinks = [
@@ -118,6 +119,7 @@ export default async function DashboardPage() {
                   label={c.label}
                   amount={Number(budget[c.key] ?? 0)}
                   income={income || 1}
+                  threshold={c.limit}
                 />
               ))
             ) : (
@@ -241,35 +243,43 @@ function BudgetRow({
   label,
   amount,
   income,
+  threshold,
 }: {
   label: string;
   amount: number;
   income: number;
+  threshold: number;
 }) {
   // Each category as a share of monthly income (matches the bar below).
   const pct = income > 0 ? Math.round((amount / income) * 100) : 0;
-  const high = pct > 30; // one category over ~30% of income is a lot
+  const high = pct > threshold;
   return (
     <div className="mb-3 last:mb-0">
-      <div className="mb-1.5 flex items-center justify-between text-[14px]">
-        <span className="flex items-center gap-2 text-[#cdd3dd]">
+      <div className="mb-1.5 flex items-start justify-between gap-3 text-[14px]">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[#cdd3dd]">
           {label}
           <span
             className={`text-[12px] font-semibold ${
-              high ? "text-red-400" : "text-gradient"
+              high ? "text-gradient-red" : "text-gradient"
             }`}
           >
-            {pct}%{high ? " 🚩" : ""}
+            {pct}%
           </span>
+          {high && (
+            <span className="flex items-center gap-1.5 text-[12px]">
+              <span aria-hidden>🚩</span>
+              <span className="text-gradient-red font-medium">
+                This is high, it should be less of your income
+              </span>
+            </span>
+          )}
         </span>
-        <span className="num font-semibold">{money(amount)}</span>
+        <span className="num shrink-0 font-semibold">{money(amount)}</span>
       </div>
-      <ProgressBar value={(amount / income) * 100} />
-      {high && (
-        <p className="mt-1 text-[12px] text-red-400/90">
-          High — {pct}% of your income goes to {label.toLowerCase()}.
-        </p>
-      )}
+      <ProgressBar
+        value={(amount / income) * 100}
+        tone={high ? "red" : "accent"}
+      />
     </div>
   );
 }

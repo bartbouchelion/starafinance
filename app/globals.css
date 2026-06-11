@@ -73,6 +73,13 @@ h3 {
     background-clip: text;
     color: transparent;
   }
+  /* Red gradient clipped to text (over-limit budget categories) */
+  .text-gradient-red {
+    background: linear-gradient(135deg, #f87171 0%, #991b1b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 /* Page-transition fade (replays on every route change via PageTransition) */
