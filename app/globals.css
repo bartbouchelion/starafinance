@@ -80,6 +80,13 @@ h3 {
     background-clip: text;
     color: transparent;
   }
+  /* Amber/yellow gradient clipped to text */
+  .text-gradient-yellow {
+    background: linear-gradient(135deg, #fde047 0%, #a16207 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 /* Page-transition fade (replays on every route change via PageTransition) */

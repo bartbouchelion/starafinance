@@ -36,7 +36,15 @@ export function PercentileRing({ percentile }: { percentile: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <div className="num text-[44px] font-semibold leading-none" style={{ color: t.text }}>
+        <div
+          className="num text-[44px] font-semibold leading-none"
+          style={{
+            backgroundImage: `linear-gradient(135deg, ${t.from}, ${t.to})`,
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+          }}
+        >
           {percentile}
         </div>
         <div className="mt-1.5 text-[12px] text-muted">percentile</div>

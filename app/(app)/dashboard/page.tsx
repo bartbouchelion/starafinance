@@ -225,9 +225,9 @@ function Stat({
         ? "border-accent/30"
         : "border-border";
   const valueColor = negative
-    ? "text-red-400"
+    ? "text-gradient-red"
     : zero
-      ? "text-yellow-300"
+      ? "text-gradient-yellow"
       : highlight
         ? "text-gradient"
         : "";

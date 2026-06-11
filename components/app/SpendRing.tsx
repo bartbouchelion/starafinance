@@ -52,7 +52,7 @@ export function SpendRing({ income, expenses }: { income: number; expenses: numb
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className="num text-[26px] font-semibold" style={{ color: t.text }}>
+            <div className="num text-[26px] font-semibold" style={{ backgroundImage: `linear-gradient(135deg, ${t.from}, ${t.to})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
               {pctLabel}%
             </div>
             <div className="text-[11px] text-muted">of income spent</div>
@@ -66,7 +66,7 @@ export function SpendRing({ income, expenses }: { income: number; expenses: numb
           <div className="text-muted">
             <span className="num font-semibold text-text">{money(income)}</span> income
           </div>
-          <p className="mt-2.5 max-w-[28ch] text-[13.5px] font-medium" style={{ color: t.text }}>
+          <p className="mt-2.5 max-w-[28ch] text-[13.5px] font-medium" style={{ backgroundImage: `linear-gradient(135deg, ${t.from}, ${t.to})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
             {t.msg}
           </p>
         </div>
