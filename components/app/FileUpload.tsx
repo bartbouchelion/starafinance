@@ -4,14 +4,10 @@ import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { UploadCloud, FileText, CheckCircle2 } from "lucide-react";
 import { parseCsv, type NormalizedTxn, type ParseResult } from "@/lib/parseTransactions";
+import { money2 } from "@/lib/format";
+import { merchantEmoji } from "@/lib/merchantEmoji";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5MB
-
-// Cents matter in a confirmation table, so show them here (the rest of the app
-// uses whole-dollar money()).
-function fmtAmount(n: number): string {
-  return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 function fmtDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00`);
@@ -174,14 +170,19 @@ export function FileUpload({
                 {summary.result.transactions.slice(0, 5).map((t, i) => (
                   <tr key={i} className="border-t border-border">
                     <td className="whitespace-nowrap px-3 py-2 text-muted">{fmtDate(t.date)}</td>
-                    <td className="px-3 py-2 text-[#cdd3dd]">{t.merchant}</td>
+                    <td className="px-3 py-2 text-[#cdd3dd]">
+                      <span className="mr-1.5" aria-hidden>
+                        {t.type === "credit" ? "↩️" : merchantEmoji(t.merchant, t.category, t.raw)}
+                      </span>
+                      {t.merchant}
+                    </td>
                     <td
                       className={`num whitespace-nowrap px-3 py-2 text-right ${
                         t.type === "credit" ? "text-accent" : "text-[#cdd3dd]"
                       }`}
                     >
                       {t.type === "credit" ? "+" : ""}
-                      {fmtAmount(t.amount)}
+                      {money2(t.amount)}
                     </td>
                   </tr>
                 ))}
