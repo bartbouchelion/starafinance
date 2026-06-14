@@ -63,6 +63,23 @@ create table if not exists public.transactions (
   logged_at   timestamptz not null default now()
 );
 
+-- CSV/PDF upload future-proofing: tag where a transaction came from + keep the
+-- raw description. `source` lets Teller/Plaid imports later merge into the same
+-- table with no migration. Idempotent; safe to re-run on an existing project.
+alter table public.transactions add column if not exists type   text;
+alter table public.transactions add column if not exists raw    text;
+alter table public.transactions add column if not exists source text not null default 'manual';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'transactions_type_chk') then
+    alter table public.transactions
+      add constraint transactions_type_chk check (type is null or type in ('debit', 'credit'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'transactions_source_chk') then
+    alter table public.transactions
+      add constraint transactions_source_chk check (source in ('manual', 'csv', 'pdf', 'teller'));
+  end if;
+end $$;
+
 -- 6. debts
 create table if not exists public.debts (
   id            uuid primary key default gen_random_uuid(),

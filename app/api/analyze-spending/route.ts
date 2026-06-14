@@ -28,19 +28,28 @@ export async function POST() {
 
   const { data: txns } = await supabase
     .from("transactions")
-    .select("description, amount")
+    .select("description, amount, category, logged_at")
     .eq("user_id", user.id)
     .order("logged_at", { ascending: false })
-    .limit(50);
+    .limit(100);
 
   if (!txns || txns.length === 0) {
     return NextResponse.json({ error: "Add some purchases first, then analyze." }, { status: 400 });
   }
 
-  const list = txns
-    .map((t: { description: string; amount: number }) => `- ${t.description}: $${Number(t.amount).toFixed(2)}`)
+  type Row = { description: string; amount: number; category?: string | null; logged_at?: string };
+  const list = (txns as Row[])
+    .map(
+      (t) =>
+        `- ${t.description}: $${Number(t.amount).toFixed(2)}${t.category ? ` (${t.category})` : ""}`,
+    )
     .join("\n");
-  const total = txns.reduce((s: number, t: { amount: number }) => s + Number(t.amount), 0);
+  const total = (txns as Row[]).reduce((s, t) => s + Number(t.amount), 0);
+  const dates = (txns as Row[])
+    .map((t) => t.logged_at?.slice(0, 10))
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  const range = dates.length ? ` from ${dates[0]} to ${dates[dates.length - 1]}` : "";
 
   try {
     const anthropic = new Anthropic({ apiKey });
@@ -51,7 +60,7 @@ export async function POST() {
       messages: [
         {
           role: "user",
-          content: `Here are my recent purchases (total $${total.toFixed(2)}):\n${list}\n\nGive me my spending report.`,
+          content: `Here are my purchases${range} (total $${total.toFixed(2)}):\n${list}\n\nGive me my spending report.`,
         },
       ],
     });

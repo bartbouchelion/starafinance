@@ -21,7 +21,7 @@ export default async function SpendingPage() {
     <div className="mx-auto max-w-[820px]">
       <PageTitle
         title="Spending analyzer 💸"
-        subtitle="Paste recent purchases and get a plain-English read on where your money goes."
+        subtitle="Upload a bank export (CSV or PDF) or paste purchases — get a plain-English read on where your money goes."
       />
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       <SpendingClient initialTransactions={(txns ?? []) as any} />
