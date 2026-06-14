@@ -175,7 +175,12 @@ export function FileUpload({
                   <tr key={i} className="border-t border-border">
                     <td className="whitespace-nowrap px-3 py-2 text-muted">{fmtDate(t.date)}</td>
                     <td className="px-3 py-2 text-[#cdd3dd]">{t.merchant}</td>
-                    <td className="num whitespace-nowrap px-3 py-2 text-right text-[#cdd3dd]">
+                    <td
+                      className={`num whitespace-nowrap px-3 py-2 text-right ${
+                        t.type === "credit" ? "text-accent" : "text-[#cdd3dd]"
+                      }`}
+                    >
+                      {t.type === "credit" ? "+" : ""}
                       {fmtAmount(t.amount)}
                     </td>
                   </tr>

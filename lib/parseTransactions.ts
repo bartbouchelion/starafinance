@@ -30,6 +30,16 @@ export function isExcluded(raw: string): boolean {
   return EXCLUDE.test(raw);
 }
 
+/**
+ * A credit we keep because it offsets spending (a return/refund/reversal),
+ * as opposed to income or rewards. Lets the analyzer net it against spend.
+ */
+const REFUND = /\b(refunds?|returns?|returned|reversals?|reversed|chargebacks?|price\s*adj(ustment)?s?|merchandise\s+credit)\b/i;
+
+export function isRefund(raw: string): boolean {
+  return REFUND.test(raw);
+}
+
 /** Parse "$1,234.50", "(12.34)" (accounting negative) or "-5.40" into a number. */
 function num(v: unknown): number {
   if (v == null) return NaN;
@@ -186,9 +196,14 @@ export function parseCsv(text: string): ParseResult {
     const rawDesc = (descCol ? row[descCol] : "") ?? "";
     const chaseType = typeCol ? String(row[typeCol] ?? "").toLowerCase() : "";
 
-    // Keep only real purchases: drop transfers/payments/ATM, card payments, and
-    // any credit (refunds/income) — the analyzer totals spend and has no sign.
-    if (isExcluded(rawDesc) || chaseType === "payment" || type === "credit") {
+    // Drop account mechanics outright (transfers/payments/ATM).
+    if (isExcluded(rawDesc) || chaseType === "payment") {
+      skipped++;
+      continue;
+    }
+    // Keep purchases (debits) and refunds; drop other credits (income, rewards)
+    // so the analyzer can net refunds against spend without counting income.
+    if (type === "credit" && chaseType !== "return" && !isRefund(rawDesc)) {
       skipped++;
       continue;
     }
@@ -231,7 +246,11 @@ export function normalizeExtracted(items: unknown): ParseResult {
     if (!Number.isFinite(amount) || amount === 0) continue;
     const type = it.type === "credit" ? "credit" : "debit";
     const rawDesc = String(it.merchant ?? it.description ?? "").trim();
-    if (isExcluded(rawDesc) || type === "credit") {
+    if (isExcluded(rawDesc)) {
+      skipped++;
+      continue;
+    }
+    if (type === "credit" && !isRefund(rawDesc)) {
       skipped++;
       continue;
     }

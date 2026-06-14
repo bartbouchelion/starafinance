@@ -12,7 +12,7 @@ export default async function SpendingPage() {
 
   const { data: txns } = await supabase
     .from("transactions")
-    .select("id, description, amount, logged_at")
+    .select("id, description, amount, logged_at, type")
     .eq("user_id", user.id)
     .order("logged_at", { ascending: false })
     .limit(30);

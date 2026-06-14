@@ -12,7 +12,13 @@ import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/format";
 import type { NormalizedTxn } from "@/lib/parseTransactions";
 
-type Txn = { id: string; description: string; amount: number; logged_at: string };
+type Txn = {
+  id: string;
+  description: string;
+  amount: number;
+  logged_at: string;
+  type?: string | null;
+};
 type Mode = "upload" | "paste";
 
 // "Starbucks 5.40" -> { description: "Starbucks", amount: 5.4 }
@@ -250,7 +256,10 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: T
                   <span className="shrink-0 text-[12px] text-muted">{fmtDate(t.logged_at)}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="num text-muted">{money(Number(t.amount))}</span>
+                  <span className={`num ${t.type === "credit" ? "text-accent" : "text-muted"}`}>
+                    {t.type === "credit" ? "+" : ""}
+                    {money(Number(t.amount))}
+                  </span>
                   <button
                     type="button"
                     onClick={() => remove(t.id)}
