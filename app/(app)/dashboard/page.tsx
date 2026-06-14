@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, MessageSquare, Target, PieChart, CreditCard } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Reveal } from "@/components/Reveal";
@@ -18,13 +18,6 @@ const CATEGORIES = [
   { key: "entertainment", label: "Entertainment", limit: 10 },
   { key: "other", label: "Other", limit: 30 },
 ] as const;
-
-const quickLinks = [
-  { label: "Ask the coach", href: "/chat", Icon: MessageSquare },
-  { label: "Review goals", href: "/goals", Icon: Target },
-  { label: "Analyze spending", href: "/spending", Icon: PieChart },
-  { label: "Plan debt payoff", href: "/debt", Icon: CreditCard },
-];
 
 export default async function DashboardPage() {
   const supabase = createClient();
@@ -178,27 +171,6 @@ export default async function DashboardPage() {
 
       <Reveal delay={180}>
         <SpendRing income={income} expenses={expenses} />
-      </Reveal>
-
-      <Reveal delay={200}>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {quickLinks.map(({ label, href, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex items-center justify-between rounded-card border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-[#2f3a31]"
-            >
-              <span className="flex items-center gap-3 text-[14.5px]">
-                <Icon size={18} className="text-accent-light" />
-                {label}
-              </span>
-              <ArrowRight
-                size={16}
-                className="text-muted transition-transform group-hover:translate-x-0.5"
-              />
-            </Link>
-          ))}
-        </div>
       </Reveal>
     </div>
   );

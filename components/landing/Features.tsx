@@ -9,7 +9,7 @@ export function Features() {
             What Stara does
           </div>
           <h2 className="text-[29px] md:text-[36px]">
-            Eight tools. One simple conversation.
+            Six tools. One simple conversation.
           </h2>
           <p className="mt-3.5 text-[17px] text-muted">
             Everything works the way you&apos;d ask a smart friend who happens to
