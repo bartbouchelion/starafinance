@@ -21,7 +21,7 @@ function StatCard({
   return (
     <Card>
       <div className="text-[13px] text-muted">{label}</div>
-      <div className={`num mt-1 text-[26px] font-semibold ${valueClass}`}>{value}</div>
+      <div className={`num mt-1 inline-block text-[26px] font-semibold ${valueClass}`}>{value}</div>
       {hasPrevious ? (
         <div className={`mt-1 text-[12.5px] ${deltaClass}`}>{formatDelta(delta)} since last update</div>
       ) : (

@@ -46,7 +46,6 @@ export const FEATURES: Feature[] = [
   {
     icon: "💳",
     title: "Debt payoff planner",
-    wide: true,
     description:
       "Enter your balances and rates. Choose avalanche (least interest) or snowball (quick wins) and get a clear, ordered plan to debt-free — with a payoff date you can actually see.",
   },

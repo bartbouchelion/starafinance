@@ -125,7 +125,8 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
                 <stop offset="100%" stopColor="#7C3AED" />
               </linearGradient>
               <linearGradient id="areaFillGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="rgba(167, 139, 250, 0.3)" />
+                <stop offset="0%" stopColor="rgba(167, 139, 250, 0.45)" />
+                <stop offset="75%" stopColor="rgba(167, 139, 250, 0.08)" />
                 <stop offset="100%" stopColor="rgba(167, 139, 250, 0)" />
               </linearGradient>
             </defs>
@@ -151,9 +152,9 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
               dataKey="actual"
               stroke="url(#strokeGradient)"
               fill="url(#areaFillGradient)"
-              strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 4, fill: "#A78BFA", stroke: "#000", strokeWidth: 2 }}
+              strokeWidth={3}
+              dot={{ r: 3.5, fill: "#A78BFA", stroke: "#0b0b0f", strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: "#A78BFA", stroke: "#000", strokeWidth: 2 }}
               isAnimationActive={false}
             />
             <Line
