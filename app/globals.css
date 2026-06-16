@@ -87,6 +87,13 @@ h3 {
     background-clip: text;
     color: transparent;
   }
+  /* Purple gradient clipped to text (net-worth accent) */
+  .text-gradient-purple {
+    background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 /* Page-transition fade (replays on every route change via PageTransition) */

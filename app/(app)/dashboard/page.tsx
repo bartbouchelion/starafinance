@@ -9,6 +9,8 @@ import { SpendingChart } from "@/components/app/SpendingChart";
 import { SpendRing } from "@/components/app/SpendRing";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
+import { NetWorthBanner } from "@/components/networth/NetWorthBanner";
+import { daysBetween, todayISO } from "@/lib/networth";
 
 // `limit` = the max healthy share of income (%) before the category is flagged.
 const CATEGORIES = [
@@ -30,7 +32,7 @@ export default async function DashboardPage() {
   const now = new Date();
   const windowStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
-  const [{ data: profile }, { data: budgets }, { data: goals }, { data: txns }] =
+  const [{ data: profile }, { data: budgets }, { data: goals }, { data: txns }, { data: nwRows }] =
     await Promise.all([
       supabase.from("profiles").select("monthly_income").eq("user_id", user.id).single(),
       supabase
@@ -49,6 +51,12 @@ export default async function DashboardPage() {
         .select("amount, logged_at")
         .eq("user_id", user.id)
         .gte("logged_at", windowStart.toISOString()),
+      supabase
+        .from("net_worth_snapshots")
+        .select("snapshot_date")
+        .eq("user_id", user.id)
+        .order("snapshot_date", { ascending: false })
+        .limit(1),
     ]);
 
   const budget = budgets?.[0];
@@ -78,9 +86,14 @@ export default async function DashboardPage() {
     isCurrent: i === months.length - 1,
   }));
 
+  const latestNw = (nwRows?.[0]?.snapshot_date ?? null) as string | null;
+  const nwDaysAgo = latestNw ? daysBetween(latestNw, todayISO()) : null;
+
   return (
     <div className="mx-auto max-w-[1000px]">
       <PageTitle title="Dashboard 📊" subtitle="Here's where your money stands this month." />
+
+      {nwDaysAgo != null && nwDaysAgo > 28 ? <NetWorthBanner daysSince={nwDaysAgo} /> : null}
 
       <Reveal>
         <div className="grid gap-4 sm:grid-cols-3">

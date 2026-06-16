@@ -58,9 +58,9 @@ export const FEATURES: Feature[] = [
   },
   {
     icon: "💰",
-    title: "Net worth percentile",
+    title: "Net worth tracker",
     description:
-      "Enter your net worth and age to see exactly where you stand versus your peers, using real Federal Reserve data.",
+      "Log your cash, investments, and debt over time. Watch your net worth trend on a chart and see a 12-month projection of where you're headed.",
   },
 ];
 

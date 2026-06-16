@@ -16,6 +16,6 @@ export const APP_NAV: { label: string; href: string; Icon: LucideIcon }[] = [
   { label: "Goals", href: "/goals", Icon: Target },
   { label: "Spending", href: "/spending", Icon: PieChart },
   { label: "Debt", href: "/debt", Icon: CreditCard },
-  { label: "Net worth", href: "/net-worth", Icon: Wallet },
+  { label: "Net worth", href: "/dashboard/networth", Icon: Wallet },
   { label: "Settings", href: "/settings", Icon: Settings },
 ];

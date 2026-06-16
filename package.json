@@ -19,6 +19,7 @@
     "papaparse": "^5.5.3",
     "react": "^18",
     "react-dom": "^18",
+    "recharts": "^2.15.4",
     "resend": "^6.12.4",
     "stripe": "^22.2.0"
   },

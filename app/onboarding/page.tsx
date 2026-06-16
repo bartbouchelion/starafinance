@@ -6,8 +6,9 @@ import type { InputHTMLAttributes } from "react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
+import { todayISO } from "@/lib/networth";
 
-const STEPS = ["Income", "Expenses", "Goal"];
+const STEPS = ["Income", "Expenses", "Goal", "Net worth"];
 
 type Form = {
   income: string;
@@ -18,6 +19,9 @@ type Form = {
   other: string;
   goalName: string;
   goalTarget: string;
+  cash: string;
+  investments: string;
+  debt: string;
 };
 
 const EMPTY: Form = {
@@ -29,6 +33,9 @@ const EMPTY: Form = {
   other: "",
   goalName: "",
   goalTarget: "",
+  cash: "",
+  investments: "",
+  debt: "",
 };
 
 const num = (s: string) => {
@@ -48,7 +55,7 @@ export default function OnboardingPage() {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
-  async function finish() {
+  async function finish(includeNetWorth = true) {
     setSaving(true);
     setError("");
     const supabase = createClient();
@@ -81,6 +88,17 @@ export default function OnboardingPage() {
         name: form.goalName.trim(),
         target_amount: num(form.goalTarget),
       }));
+    }
+
+    // First net-worth snapshot — optional and skippable, so never block on it.
+    if (includeNetWorth && (form.cash || form.investments || form.debt)) {
+      await supabase.from("net_worth_snapshots").insert({
+        user_id: user.id,
+        snapshot_date: todayISO(),
+        cash: num(form.cash),
+        investments: num(form.investments),
+        debt: num(form.debt),
+      });
     }
 
     const err = e1 || e2 || e3;
@@ -154,6 +172,26 @@ export default function OnboardingPage() {
             <p className="mt-1.5 text-[14px] text-muted">We&apos;ll help you reach it.</p>
             <Field label="Goal name" placeholder="Emergency fund" value={form.goalName} onChange={(v) => set("goalName", v)} />
             <Field label="Target amount ($)" type="number" placeholder="5000" value={form.goalTarget} onChange={(v) => set("goalTarget", v)} />
+          </>
+        ) : null}
+
+        {step === 3 ? (
+          <>
+            <h1 className="text-[24px]">What&apos;s your starting point?</h1>
+            <p className="mt-1.5 text-[14px] text-muted">
+              A quick snapshot of your net worth — you can update it anytime.
+            </p>
+            <Field label="💰 Checking & Savings" type="number" placeholder="8000" value={form.cash} onChange={(v) => set("cash", v)} />
+            <Field label="📈 Investments (401k, IRA, Brokerage)" type="number" placeholder="25000" value={form.investments} onChange={(v) => set("investments", v)} />
+            <Field label="💳 Total Debt (cards, loans, mortgage)" type="number" placeholder="12000" value={form.debt} onChange={(v) => set("debt", v)} />
+            <button
+              type="button"
+              onClick={() => finish(false)}
+              disabled={saving}
+              className="mt-4 text-[13px] text-muted underline-offset-2 transition-colors hover:text-text hover:underline disabled:opacity-40"
+            >
+              I&apos;ll do this later
+            </button>
           </>
         ) : null}
 
