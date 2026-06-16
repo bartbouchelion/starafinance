@@ -219,7 +219,7 @@ function Stat({
   return (
     <div className={`rounded-card border bg-surface p-5 ${border}`}>
       <div className="text-[13px] text-muted">{label}</div>
-      <div className={`num mt-1 text-[28px] font-semibold ${valueColor}`}>{value}</div>
+      <div className={`num mt-1 w-fit text-[28px] font-semibold ${valueColor}`}>{value}</div>
     </div>
   );
 }

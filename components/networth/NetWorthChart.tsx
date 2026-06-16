@@ -88,7 +88,7 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
     const x = Number(props.x);
     const y = Number(props.y);
     return (
-      <text x={x} y={y - 10} fill="#A78BFA" fontSize={12} fontWeight={600} textAnchor="end">
+      <text x={x} y={y - 10} fill="url(#strokeGradient)" fontSize={12} fontWeight={600} textAnchor="end">
         {formatCompactUSD(endpoint)}
       </text>
     );
