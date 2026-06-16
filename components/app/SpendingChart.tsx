@@ -22,7 +22,7 @@ export function SpendingChart({ data }: { data: MonthSpend[] }) {
             <>
               You&apos;ve spent{" "}
               <span
-                className={diff > 0 ? "font-semibold text-red-400" : "font-semibold text-accent-light"}
+                className={`inline-block font-semibold ${diff > 0 ? "text-gradient-red" : "text-gradient"}`}
               >
                 {money(Math.abs(diff))} {diff > 0 ? "more" : "less"}
               </span>{" "}

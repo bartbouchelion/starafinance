@@ -68,6 +68,7 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: S
   const [uploaded, setUploaded] = useState<NormalizedTxn[] | null>(null);
   const [range, setRange] = useState<{ start: string; end: string } | null>(null);
   const [uploadedSource, setUploadedSource] = useState<"csv" | "pdf">("csv");
+  const [uploadKey, setUploadKey] = useState(0); // bump to remount FileUpload (clears its preview)
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -105,6 +106,7 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: S
       );
       setUploaded(null);
       setRange(null);
+      setUploadKey((k) => k + 1); // reset the upload zone so a new file can be dropped right away
     } else {
       const parsed = text
         .split("\n")
@@ -159,6 +161,7 @@ export function SpendingClient({ initialTransactions }: { initialTransactions: S
         <form onSubmit={submit} className="flex flex-col gap-3">
           {mode === "upload" ? (
             <FileUpload
+              key={uploadKey}
               onParsed={(txns, start, end, source) => {
                 setUploaded(txns);
                 setRange({ start, end });

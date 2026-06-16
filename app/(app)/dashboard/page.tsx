@@ -100,12 +100,12 @@ export default async function DashboardPage() {
           <Stat label="Monthly income" value={money(income)} />
           <Stat label="Expenses" value={money(expenses)} />
           <Stat
-          label="Left over"
-          value={money(left)}
-          highlight={left > 0}
-          zero={left === 0}
-          negative={left < 0}
-        />
+            label="Left over"
+            value={money(left)}
+            highlight={left > 0 && (income <= 0 || left >= income * 0.1)}
+            zero={left === 0 || (left > 0 && income > 0 && left < income * 0.1)}
+            negative={left < 0}
+          />
         </div>
       </Reveal>
 
