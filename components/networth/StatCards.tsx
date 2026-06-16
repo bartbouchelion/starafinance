@@ -6,24 +6,23 @@ function StatCard({
   value,
   valueClass,
   delta,
-  positiveIsGood,
   hasPrevious,
 }: {
   label: string;
   value: string;
   valueClass: string;
   delta: number;
-  positiveIsGood: boolean;
   hasPrevious: boolean;
 }) {
-  const good = delta === 0 ? null : delta > 0 === positiveIsGood;
-  const deltaClass = good == null ? "text-muted" : good ? "text-accent-light" : "text-red-400";
   return (
     <Card>
       <div className="text-[13px] text-muted">{label}</div>
-      <div className={`num mt-1 inline-block text-[26px] font-semibold ${valueClass}`}>{value}</div>
+      {/* w-fit so the gradient background maps to the text width, not the full card */}
+      <div className={`num mt-1 w-fit text-[26px] font-semibold ${valueClass}`}>{value}</div>
       {hasPrevious ? (
-        <div className={`mt-1 text-[12.5px] ${deltaClass}`}>{formatDelta(delta)} since last update</div>
+        <div className={`mt-1 w-fit text-[12.5px] font-medium ${valueClass}`}>
+          {formatDelta(delta)} since last update
+        </div>
       ) : (
         <div className="mt-1 text-[12.5px] text-muted">Your first snapshot</div>
       )}
@@ -40,7 +39,6 @@ export function StatCards({ summary }: { summary: Summary }) {
         value={formatCurrency(summary.assets)}
         valueClass="text-gradient"
         delta={summary.assetsDelta}
-        positiveIsGood
         hasPrevious={summary.hasPrevious}
       />
       <StatCard
@@ -48,7 +46,6 @@ export function StatCards({ summary }: { summary: Summary }) {
         value={formatCurrency(summary.debt)}
         valueClass="text-gradient-red"
         delta={summary.debtDelta}
-        positiveIsGood={false}
         hasPrevious={summary.hasPrevious}
       />
       <StatCard
@@ -56,7 +53,6 @@ export function StatCards({ summary }: { summary: Summary }) {
         value={formatCurrency(summary.netWorth)}
         valueClass="text-gradient-purple"
         delta={summary.netWorthDelta}
-        positiveIsGood
         hasPrevious={summary.hasPrevious}
       />
     </div>

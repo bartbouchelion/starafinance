@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { ForgotPassword } from "@/components/auth/ForgotPassword";
+import { LoadingDots } from "@/components/ui/LoadingDots";
 
 export function AuthForm() {
   const router = useRouter();
@@ -131,7 +132,7 @@ export function AuthForm() {
         {notice ? <p className="text-[13px] text-accent-light">{notice}</p> : null}
 
         <Button full className="mt-1" disabled={loading}>
-          {loading ? "…" : isSignup ? "Create account" : "Sign in"}
+          {loading ? <LoadingDots /> : isSignup ? "Create account" : "Sign in"}
         </Button>
       </form>
 

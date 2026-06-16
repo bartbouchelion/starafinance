@@ -32,7 +32,7 @@ export default async function NetWorthPage() {
     <div className="mx-auto max-w-[900px]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageTitle
-          title="Net worth 💜"
+          title="Net worth 💰"
           subtitle="Track your cash, investments, and debt over time — and where you're headed."
         />
         {!tableMissing ? (

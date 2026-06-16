@@ -78,6 +78,8 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
   const data = useMemo(() => buildChartData(snapshots, range), [snapshots, range]);
   const endpoint = useMemo(() => projectionEndpoint(snapshots), [snapshots]);
   const lastIndex = data.length - 1;
+  // Show every month tick when there are few points; thin evenly when there are many.
+  const tickInterval = data.length <= 14 ? 0 : Math.floor(data.length / 12);
 
   // Label only the final projected point with its estimated value.
   function renderEndpoint(props: LabelProps) {
@@ -125,8 +127,8 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
                 <stop offset="100%" stopColor="#7C3AED" />
               </linearGradient>
               <linearGradient id="areaFillGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="rgba(167, 139, 250, 0.45)" />
-                <stop offset="75%" stopColor="rgba(167, 139, 250, 0.08)" />
+                <stop offset="0%" stopColor="rgba(167, 139, 250, 0.55)" />
+                <stop offset="50%" stopColor="rgba(167, 139, 250, 0.55)" />
                 <stop offset="100%" stopColor="rgba(167, 139, 250, 0)" />
               </linearGradient>
             </defs>
@@ -134,10 +136,10 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
             <XAxis
               dataKey="date"
               tickFormatter={formatMonthYear}
-              tick={{ fill: "#8B95A5", fontSize: 12 }}
+              tick={{ fill: "#8B95A5", fontSize: 11 }}
               tickLine={false}
               axisLine={{ stroke: "#26282C" }}
-              minTickGap={24}
+              interval={tickInterval}
             />
             <YAxis
               tickFormatter={formatCompactUSD}
